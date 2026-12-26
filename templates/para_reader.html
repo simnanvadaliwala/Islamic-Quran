@@ -21,13 +21,15 @@
             <p class="small text-secondary-custom mb-0">
               {% if para.available %}
                 {% if current_lang == 'ar' and para.contents_ar %}
-                  {{ para.contents_ar }}
+                  {{ para.contents_ar }} ·
                 {% elif current_lang == 'hi' and para.contents_hi %}
-                  {{ para.contents_hi }}
+                  {{ para.contents_hi }} ·
                 {% elif para.contents_en %}
-                  {{ para.contents_en }}
+                  {{ para.contents_en }} ·
+                {% else %}
+                  {{ para.name_hi if current_lang == 'hi' else para.name_ar }} ·
                 {% endif %}
-                · {{ para.page_count }} {{ t('quran.pages_label') }}
+                {{ para.page_count }} {{ t('quran.pages_label') }}
               {% else %}
                 {{ para.name_hi }}
               {% endif %}

@@ -5,8 +5,8 @@ A responsive, multilingual (**Arabic RTL / English LTR / Hindi LTR**) Islamic kn
 ## Features Currently Live
 - **Minimal White & Green Islamic Theme** with subtle geometric pattern and **Light / Dark mode** toggle
 - **3 Languages**: English (`LTR`), Arabic (`RTL` with Bootstrap RTL), and Hindi (`LTR`)
-- **Quran Section (`/quran/`)**: All **30 Paras (01–30)** in ascending order with quick search and an embedded PDF reader for **Para 01 (`Chapter01.pdf`)**
-  - Drop `Chapter02.pdf` … `Chapter30.pdf` into the project root (or `static/quran/`) to activate them automatically
+- **Quran Section (`/quran/`)**: All **30 Paras (01–30)** in ascending order with quick search and a direct in-page Mushaf reader (no PDF viewer) for **Paras 01–15**
+  - Drop `Chapter16.pdf` … `Chapter30.pdf` into the project root and run `python scripts/extract_paras.py` to add them automatically
 - **About Us (`/about`)** & **Contact Us (`/contact`)**:
   - Direct WhatsApp link for **Simnan I. Vadaliwala** (`8511743200`)
   - CSRF-protected and validated contact form
