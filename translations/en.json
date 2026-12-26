@@ -8,6 +8,7 @@
   "nav": {
     "home": "Home",
     "quran": "Quran",
+    "prayer_times": "Prayer Times",
     "hadith": "Hadith",
     "search": "Search",
     "about": "About",
@@ -149,6 +150,28 @@
     "prev_para": "Previous Para",
     "next_para": "Next Para",
     "all_paras": "All Paras"
+  },
+  "prayer": {
+    "title": "Zone-Wise Prayer Times",
+    "subtitle": "Accurate daily Salah timings by city, country, IANA time zone, or GPS location — with Hanafi & Shafi Asr options.",
+    "badge": "Zone-Wise Namaz",
+    "card_title": "Prayer Times (Zone-Wise)",
+    "card_desc": "Live Salah timings for India, Makkah, Madinah, Dubai, UK, USA & any city with Hanafi/Shafi options and next-prayer countdown.",
+    "quick_zones": "Popular Zones",
+    "use_gps": "Use My Location",
+    "city_label": "City",
+    "country_label": "Country",
+    "timezone_label": "Time Zone",
+    "school_label": "Asr School",
+    "method_label": "Calculation Method",
+    "preset_label": "All Preset Cities",
+    "choose_preset": "Choose a city preset",
+    "get_times": "Update",
+    "next_prayer": "Next Prayer",
+    "imsak_label": "Imsak / Suhoor Ends",
+    "midnight_label": "Islamic Midnight",
+    "attribution_prefix": "Calculated via",
+    "local_note": "Verify with your local masjid for Jamaat timings."
   },
   "footer": {
     "tagline": "Dedicated to clear, respectful, and properly attributed presentation of the Noble Quran and authentic Hadith.",

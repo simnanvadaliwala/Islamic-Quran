@@ -94,6 +94,11 @@
                 </a>
               </li>
               <li class="nav-item">
+                <a class="nav-link {% if request.blueprint == 'prayer' %}active{% endif %}" href="{{ url_for('prayer.index') }}">
+                  {{ t('nav.prayer_times') }}
+                </a>
+              </li>
+              <li class="nav-item">
                 <a class="nav-link" href="{{ url_for('main.home') }}#hadith-collections">
                   {{ t('nav.hadith') }}
                 </a>
@@ -217,6 +222,7 @@
             <h2 class="footer-heading">{{ t('footer.resources') }}</h2>
             <ul class="list-unstyled mb-0">
               <li><a class="footer-link" href="{{ url_for('quran.index') }}">{{ t('sections.quran_card_title') }}</a></li>
+              <li><a class="footer-link" href="{{ url_for('prayer.index') }}">{{ t('nav.prayer_times') }}</a></li>
               <li><a class="footer-link" href="{{ url_for('main.home') }}#hadith-collections">{{ t('sections.hadith_card_title') }}</a></li>
               <li>
                 <a class="footer-link d-inline-flex align-items-center gap-1" href="{{ whatsapp_url }}" target="_blank" rel="noopener noreferrer">

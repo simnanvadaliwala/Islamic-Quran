@@ -18,9 +18,9 @@
             <i class="bi bi-book" aria-hidden="true"></i>
             <span>{{ t('hero.cta_quran') }}</span>
           </a>
-          <a href="#hadith-collections" class="btn btn-outline-emerald d-inline-flex align-items-center gap-2">
-            <i class="bi bi-collection" aria-hidden="true"></i>
-            <span>{{ t('hero.cta_hadith') }}</span>
+          <a href="{{ url_for('prayer.index') }}" class="btn btn-outline-emerald d-inline-flex align-items-center gap-2">
+            <i class="bi bi-clock-history" aria-hidden="true"></i>
+            <span>{{ t('nav.prayer_times') }}</span>
           </a>
           <a href="{{ url_for('main.about') }}" class="btn btn-link text-emerald fw-semibold text-decoration-none d-inline-flex align-items-center gap-1 px-2">
             <span>{{ t('hero.cta_about') }}</span>
@@ -137,15 +137,15 @@
       </div>
 
       <div class="col-md-4">
-        <div class="portal-card d-flex flex-column">
-          <span class="icon-box" aria-hidden="true"><i class="bi bi-search"></i></span>
-          <h3 class="h5 fw-bold mb-2">{{ t('sections.search_card_title') }}</h3>
-          <p class="text-secondary-custom small flex-grow-1">{{ t('sections.search_card_desc') }}</p>
+        <a href="{{ url_for('prayer.index') }}" class="portal-card d-flex flex-column text-decoration-none">
+          <span class="icon-box" aria-hidden="true"><i class="bi bi-clock-history"></i></span>
+          <h3 class="h5 fw-bold mb-2" style="color: var(--text-primary);">{{ t('prayer.card_title') }}</h3>
+          <p class="text-secondary-custom small flex-grow-1">{{ t('prayer.card_desc') }}</p>
           <span class="small fw-semibold text-emerald d-inline-flex align-items-center gap-1 mt-2">
-            <i class="bi bi-clock-history" aria-hidden="true"></i>
-            <span>{{ t('sections.phase_next') }} · Phase 5</span>
+            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+            <span>{{ t('sections.phase_live') }} · {{ t('prayer.badge') }}</span>
           </span>
-        </div>
+        </a>
       </div>
     </div>
   </div>

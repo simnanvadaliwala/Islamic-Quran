@@ -9,6 +9,7 @@ from flask import Flask, abort, render_template, request
 
 from config import get_config
 from routes.main import main_bp
+from routes.prayer import prayer_bp
 from routes.quran import quran_bp
 from services.i18n import (
     LANGUAGE_META,
@@ -28,6 +29,7 @@ def create_app(config_class=None) -> Flask:
     # Register blueprints (Phase 3–7 blueprints will be registered here)
     app.register_blueprint(main_bp)
     app.register_blueprint(quran_bp)
+    app.register_blueprint(prayer_bp)
 
     # Inject shared template helpers & i18n context
     @app.context_processor

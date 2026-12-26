@@ -1,0 +1,321 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('prayer.title') }} – {{ t('site.title') }}{% endblock %}
+
+{% block content %}
+<section class="page-header geometric-bg">
+  <div class="container">
+    <div class="mx-auto text-center" style="max-width: 740px;">
+      <span class="eyebrow-badge mb-3">
+        <i class="bi bi-clock-history" aria-hidden="true"></i>
+        <span>{{ t('prayer.badge') }}</span>
+      </span>
+      <h1 class="fw-bold mb-3">{{ t('prayer.title') }}</h1>
+      <p class="text-secondary-custom lead mb-0">{{ t('prayer.subtitle') }}</p>
+    </div>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <!-- Quick Time Zone / City Presets -->
+    <div class="mb-4">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+        <span class="small fw-semibold text-muted-custom text-uppercase">{{ t('prayer.quick_zones') }}</span>
+        <button type="button" id="useGpsBtn" class="btn btn-sm btn-outline-emerald d-inline-flex align-items-center gap-1">
+          <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
+          <span>{{ t('prayer.use_gps') }}</span>
+        </button>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        {% for p in presets[:8] %}
+        <a
+          href="{{ url_for('prayer.index', preset=p.id) }}"
+          class="zone-pill text-decoration-none {% if selected.preset == p.id %}active{% endif %}"
+        >
+          {{ p.city }} <span class="opacity-75 small">({{ p.timezone.split('/')[-1].replace('_', ' ') }})</span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Filter Form: City, Country, Time Zone, Method, School -->
+    <div class="portal-card mb-4">
+      <form method="get" action="{{ url_for('prayer.index') }}" class="row g-3 align-items-end">
+        <div class="col-md-6 col-lg-3">
+          <label for="cityInput" class="form-label">{{ t('prayer.city_label') }}</label>
+          <input
+            type="text"
+            id="cityInput"
+            name="city"
+            class="form-control"
+            value="{{ selected.city }}"
+            placeholder="e.g. Ahmedabad, London"
+            maxlength="80"
+            required
+          />
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+          <label for="countryInput" class="form-label">{{ t('prayer.country_label') }}</label>
+          <input
+            type="text"
+            id="countryInput"
+            name="country"
+            class="form-control"
+            value="{{ selected.country }}"
+            placeholder="e.g. India, UK"
+            maxlength="80"
+            required
+          />
+        </div>
+
+        <div class="col-md-6 col-lg-2">
+          <label for="tzSelect" class="form-label">{{ t('prayer.timezone_label') }}</label>
+          <select id="tzSelect" name="tz" class="form-select">
+            {% for tz in timezones %}
+            <option value="{{ tz }}" {% if selected.timezone == tz %}selected{% endif %}>{{ tz }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-6 col-lg-2">
+          <label for="schoolSelect" class="form-label">{{ t('prayer.school_label') }}</label>
+          <select id="schoolSelect" name="school" class="form-select">
+            {% for s in schools %}
+            <option value="{{ s.id }}" {% if selected.school == s.id %}selected{% endif %}>
+              {% if current_lang == 'ar' %}{{ s.name_ar }}{% elif current_lang == 'hi' %}{{ s.name_hi }}{% else %}{{ s.name_en }}{% endif %}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-12 col-lg-2">
+          <button type="submit" class="btn btn-emerald w-100 d-inline-flex align-items-center justify-content-center gap-2">
+            <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+            <span>{{ t('prayer.get_times') }}</span>
+          </button>
+        </div>
+
+        <div class="col-12 col-lg-6">
+          <label for="methodSelect" class="form-label small text-muted-custom mb-1">{{ t('prayer.method_label') }}</label>
+          <select id="methodSelect" name="method" class="form-select form-select-sm">
+            {% for m in methods %}
+            <option value="{{ m.id }}" {% if selected.method == m.id %}selected{% endif %}>{{ m.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-12 col-lg-6">
+          <label for="presetSelect" class="form-label small text-muted-custom mb-1">{{ t('prayer.preset_label') }}</label>
+          <select id="presetSelect" class="form-select form-select-sm">
+            <option value="">— {{ t('prayer.choose_preset') }} —</option>
+            {% for p in presets %}
+            <option value="{{ url_for('prayer.index', preset=p.id) }}" {% if selected.preset == p.id %}selected{% endif %}>
+              {{ p.label }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+      </form>
+    </div>
+
+    {% if result.ok %}
+      <!-- Live Zone Clock & Next Prayer Highlight -->
+      <div class="prayer-hero-banner mb-4" id="prayerBanner" data-timezone="{{ result.timezone }}">
+        <div class="row align-items-center g-3">
+          <div class="col-md-5">
+            <div class="small text-white-50 text-uppercase fw-semibold mb-1">
+              <i class="bi bi-geo-alt-fill me-1" aria-hidden="true"></i>{{ result.location_label }}
+            </div>
+            <div class="h2 fw-bold text-white mb-1" id="liveZoneClock" dir="ltr">--:--:--</div>
+            <div class="small text-white-50">
+              <span>{{ result.timezone }}</span> · <span>{{ result.gregorian_readable }}</span>
+            </div>
+            <div class="small text-white mt-1 fw-semibold">{{ result.hijri_date }}</div>
+          </div>
+
+          <div class="col-md-7 text-md-end">
+            <span class="badge rounded-pill px-3 py-2 mb-2" style="background-color: rgba(255,255,255,0.18); color: #ffffff;">
+              {{ t('prayer.next_prayer') }}
+            </span>
+            <div class="h3 fw-bold text-white mb-1" id="nextPrayerName">—</div>
+            <div class="fs-5 text-white fw-semibold" id="nextPrayerCountdown" dir="ltr">--h --m --s</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Six Prayer Time Cards -->
+      <div class="row g-3 mb-4" id="prayerGrid">
+        {% for item in result.prayers %}
+        <div class="col-6 col-md-4 col-lg-2">
+          <div
+            class="prayer-card text-center h-100"
+            data-prayer-key="{{ item.key }}"
+            data-prayer-label="{% if current_lang == 'ar' %}{{ item.ar }}{% elif current_lang == 'hi' %}{{ item.hi }}{% else %}{{ item.en }}{% endif %}"
+            data-time-24="{{ item.time_24 }}"
+            data-is-salah="{{ 'false' if item.key == 'Sunrise' else 'true' }}"
+          >
+            <div class="prayer-icon mx-auto mb-2" aria-hidden="true">
+              <i class="bi {{ item.icon }}"></i>
+            </div>
+            <div class="arabic-text fs-5 text-emerald" lang="ar">{{ item.ar }}</div>
+            <h2 class="h6 fw-bold mb-1">
+              {% if current_lang == 'ar' %}{{ item.ar }}{% elif current_lang == 'hi' %}{{ item.hi }}{% else %}{{ item.en }}{% endif %}
+            </h2>
+            <div class="prayer-time-value" dir="ltr">{{ item.time_12 }}</div>
+            <div class="small text-muted-custom" dir="ltr">{{ item.time_24 }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Additional Reference Strip (Suhoor / Imsak & Islamic Midnight) -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <div class="portal-card py-3 d-flex justify-content-between align-items-center">
+            <span class="fw-semibold"><i class="bi bi-moon text-emerald me-2" aria-hidden="true"></i>{{ t('prayer.imsak_label') }}</span>
+            <span class="fw-bold text-emerald" dir="ltr">{{ result.imsak_12 }}</span>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="portal-card py-3 d-flex justify-content-between align-items-center">
+            <span class="fw-semibold"><i class="bi bi-stars text-emerald me-2" aria-hidden="true"></i>{{ t('prayer.midnight_label') }}</span>
+            <span class="fw-bold text-emerald" dir="ltr">{{ result.midnight_12 }}</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="small text-muted-custom text-center mb-0">
+        {{ t('prayer.attribution_prefix') }}
+        <a href="https://aladhan.com/prayer-times-api" target="_blank" rel="noopener noreferrer" class="text-emerald fw-semibold">AlAdhan API</a>
+        {% if result.method_name %} · {{ result.method_name }}{% endif %}
+        · {{ t('prayer.local_note') }}
+      </p>
+    {% else %}
+      <div class="alert alert-warning text-center py-4" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+        {{ result.error }}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  (function () {
+    const presetSelect = document.getElementById("presetSelect");
+    if (presetSelect) {
+      presetSelect.addEventListener("change", function () {
+        if (presetSelect.value) window.location.href = presetSelect.value;
+      });
+    }
+
+    const gpsBtn = document.getElementById("useGpsBtn");
+    if (gpsBtn) {
+      gpsBtn.addEventListener("click", function () {
+        if (!navigator.geolocation) {
+          alert("Geolocation is not supported by your browser.");
+          return;
+        }
+        gpsBtn.disabled = true;
+        navigator.geolocation.getCurrentPosition(
+          function (pos) {
+            const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+            const method = document.getElementById("methodSelect").value || "1";
+            const school = document.getElementById("schoolSelect").value || "1";
+            const params = new URLSearchParams({
+              lat: pos.coords.latitude.toFixed(4),
+              lon: pos.coords.longitude.toFixed(4),
+              tz: tz,
+              method: method,
+              school: school,
+            });
+            window.location.href = "{{ url_for('prayer.index') }}?" + params.toString();
+          },
+          function () {
+            gpsBtn.disabled = false;
+            alert("Could not get your location. Please select your city and time zone manually.");
+          }
+        );
+      });
+    }
+
+    // Live Zone Clock & Next Prayer Countdown
+    const banner = document.getElementById("prayerBanner");
+    if (!banner) return;
+
+    const tz = banner.dataset.timezone || "UTC";
+    const clockEl = document.getElementById("liveZoneClock");
+    const nextNameEl = document.getElementById("nextPrayerName");
+    const countdownEl = document.getElementById("nextPrayerCountdown");
+    const cards = Array.from(document.querySelectorAll(".prayer-card"));
+
+    function getZoneNowParts(timeZone) {
+      try {
+        const fmt = new Intl.DateTimeFormat("en-GB", {
+          timeZone: timeZone,
+          hour12: false,
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        });
+        const parts = fmt.formatToParts(new Date());
+        const map = {};
+        parts.forEach(function (p) { map[p.type] = p.value; });
+        const h = parseInt(map.hour, 10) % 24;
+        const m = parseInt(map.minute, 10);
+        const s = parseInt(map.second, 10);
+        return { h, m, s, totalSec: h * 3600 + m * 60 + s };
+      } catch (_) {
+        const d = new Date();
+        return { h: d.getHours(), m: d.getMinutes(), s: d.getSeconds(), totalSec: d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds() };
+      }
+    }
+
+    function format12Clock(h, m, s) {
+      const suffix = h >= 12 ? "PM" : "AM";
+      const h12 = h % 12 || 12;
+      return String(h12).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0") + " " + suffix;
+    }
+
+    function formatCountdown(diffSec) {
+      const hrs = Math.floor(diffSec / 3600);
+      const mins = Math.floor((diffSec % 3600) / 60);
+      const secs = diffSec % 60;
+      return String(hrs).padStart(2, "0") + "h " + String(mins).padStart(2, "0") + "m " + String(secs).padStart(2, "0") + "s";
+    }
+
+    function tick() {
+      const now = getZoneNowParts(tz);
+      if (clockEl) clockEl.textContent = format12Clock(now.h, now.m, now.s);
+
+      let nextCard = null;
+      let nextDiff = Infinity;
+
+      cards.forEach(function (card) {
+        card.classList.remove("prayer-card-next");
+        if (card.dataset.isSalah !== "true") return;
+        const parts = (card.dataset.time24 || "").split(":");
+        if (parts.length !== 2) return;
+        const targetSec = parseInt(parts[0], 10) * 3600 + parseInt(parts[1], 10) * 60;
+        let diff = targetSec - now.totalSec;
+        if (diff <= 0) diff += 86400; // Next day's Fajr fallback
+        if (diff < nextDiff) {
+          nextDiff = diff;
+          nextCard = card;
+        }
+      });
+
+      if (nextCard) {
+        nextCard.classList.add("prayer-card-next");
+        if (nextNameEl) nextNameEl.textContent = nextCard.dataset.prayerLabel + " (" + nextCard.querySelector(".prayer-time-value").textContent + ")";
+        if (countdownEl) countdownEl.textContent = formatCountdown(nextDiff);
+      }
+    }
+
+    tick();
+    setInterval(tick, 1000);
+  })();
+</script>
+{% endblock %}
