@@ -1,4 +1,4 @@
-"""Catalog of the 30 Paras (Juz) of the Holy Quran and PDF file lookup."""
+"""Catalog of the 30 Paras (Juz) of the Holy Quran and rendered page lookup."""
 
 from __future__ import annotations
 
@@ -39,58 +39,60 @@ PARAS: list[dict[str, Any]] = [
     {"number": 30, "code": "30", "name_ar": "عَمَّ يَتَسَاءَلُونَ", "name_en": "Amma Yatasa'aloon", "name_hi": "अम्म यतसाअलून"},
 ]
 
-# Known metadata for uploaded verified PDFs
+# Verified content notes for available Paras
 PARA_NOTES: dict[int, dict[str, str]] = {
     1: {
-        "source_label": "Reviewed & Tested Version (28 pages)",
         "contents_en": "Surah Al-Fatihah (1) & Surah Al-Baqarah (2:1–141)",
         "contents_ar": "سورة الفاتحة (1) وسورة البقرة (2:1–141)",
         "contents_hi": "सूरह अल-फ़ातिहा (1) और सूरह अल-बक़रह (2:1–141)",
-        "pages": "28",
+        "source_note": "Reviewed & Tested Version",
     }
 }
 
+IMAGE_EXTENSIONS = (".png", ".webp", ".jpg", ".jpeg")
 
-def find_para_pdf(base_dir: Path, para_num: int) -> Path | None:
-    """Locate a Para PDF safely using strict numeric naming only (no path traversal)."""
+
+def get_para_page_files(base_dir: Path, para_num: int) -> list[str]:
+    """Return sorted relative static paths (e.g. 'quran/para_01/page_01.png') for a Para."""
     if not (1 <= para_num <= 30):
-        return None
+        return []
     code = f"{para_num:02d}"
-    candidates = [
-        base_dir / f"Chapter{code}.pdf",
-        base_dir / "static" / "quran" / f"Chapter{code}.pdf",
-        base_dir / "static" / "quran" / f"para_{code}.pdf",
-    ]
-    for path in candidates:
-        if path.is_file():
-            return path
-    return None
+    folder = base_dir / "static" / "quran" / f"para_{code}"
+    if not folder.is_dir():
+        return []
+
+    pages = sorted(
+        p.name
+        for p in folder.iterdir()
+        if p.is_file() and p.suffix.lower() in IMAGE_EXTENSIONS
+    )
+    return [f"quran/para_{code}/{name}" for name in pages]
 
 
 def get_all_paras(base_dir: Path) -> list[dict[str, Any]]:
-    """Return all 30 Paras in ascending order (01 to 30) with PDF availability."""
+    """Return all 30 Paras in ascending order (01 to 30) with reader availability."""
     items: list[dict[str, Any]] = []
     for para in PARAS:
-        pdf_path = find_para_pdf(base_dir, para["number"])
+        page_files = get_para_page_files(base_dir, para["number"])
         note = PARA_NOTES.get(para["number"], {})
         items.append(
             {
                 **para,
-                "available": pdf_path is not None,
-                "filename": pdf_path.name if pdf_path else f"Chapter{para['code']}.pdf",
-                "size_mb": round(pdf_path.stat().st_size / (1024 * 1024), 2) if pdf_path else None,
-                "pages": note.get("pages"),
-                "source_label": note.get("source_label"),
+                "available": len(page_files) > 0,
+                "page_files": page_files,
+                "page_count": len(page_files),
+                "folder_hint": f"static/quran/para_{para['code']}/",
                 "contents_en": note.get("contents_en"),
                 "contents_ar": note.get("contents_ar"),
                 "contents_hi": note.get("contents_hi"),
+                "source_note": note.get("source_note"),
             }
         )
     return items
 
 
 def get_para(base_dir: Path, para_num: int) -> dict[str, Any] | None:
-    """Return metadata for a single Para (1–30), or None if out of range."""
+    """Return metadata and rendered page paths for a single Para (1–30)."""
     if not (1 <= para_num <= 30):
         return None
     return get_all_paras(base_dir)[para_num - 1]

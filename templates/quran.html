@@ -13,7 +13,7 @@
       <h1 class="fw-bold mb-3">{{ t('quran.title') }}</h1>
       <p class="text-secondary-custom lead mb-3">{{ t('quran.subtitle') }}</p>
       <div class="d-inline-flex align-items-center gap-2 phase-strip">
-        <i class="bi bi-file-earmark-pdf-fill" aria-hidden="true"></i>
+        <i class="bi bi-book-fill" aria-hidden="true"></i>
         <span>{{ available_count }} / 30 {{ t('quran.available_summary') }}</span>
       </div>
     </div>
@@ -56,11 +56,11 @@
             <span class="para-number-badge">{{ para.code }}</span>
             {% if para.available %}
             <span class="badge rounded-pill px-2 py-1 para-status-available">
-              <i class="bi bi-file-earmark-pdf-fill me-1" aria-hidden="true"></i>{{ t('quran.pdf_ready') }}
+              <i class="bi bi-book-fill me-1" aria-hidden="true"></i>{{ t('quran.ready_badge') }}
             </span>
             {% else %}
             <span class="badge rounded-pill px-2 py-1 para-status-upcoming">
-              {{ t('quran.pdf_soon') }}
+              {{ t('quran.soon_badge') }}
             </span>
             {% endif %}
           </div>
@@ -72,8 +72,8 @@
           <p class="small text-muted-custom mb-0 mt-auto">
             {% if current_lang == 'hi' %}
               {{ para.name_hi }}
-            {% elif para.available and para.pages %}
-              {{ para.pages }} {{ t('quran.pages_label') }}
+            {% elif para.available and para.page_count %}
+              {{ para.page_count }} {{ t('quran.pages_label') }}
             {% else %}
               {{ para.name_hi }}
             {% endif %}
@@ -81,7 +81,7 @@
 
           {% if para.available %}
           <div class="mt-3 pt-2 border-top d-flex align-items-center justify-content-between small fw-semibold text-emerald" style="border-color: var(--border-subtle) !important;">
-            <span>{{ t('quran.open_pdf') }}</span>
+            <span>{{ t('quran.read_now') }}</span>
             <i class="bi bi-arrow-right" aria-hidden="true"></i>
           </div>
           {% endif %}

@@ -1,12 +1,12 @@
-"""Quran module routes: 30 Paras (Juz) directory in ascending order and PDF reader."""
+"""Quran module routes: 30 Paras (Juz) directory and direct in-page Mushaf reader."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
-from flask import Blueprint, abort, current_app, render_template, send_file
+from flask import Blueprint, abort, current_app, render_template
 
-from services.quran_data import find_para_pdf, get_all_paras, get_para
+from services.quran_data import get_all_paras, get_para
 
 quran_bp = Blueprint("quran", __name__, url_prefix="/quran")
 
@@ -22,7 +22,7 @@ def index():
 
 @quran_bp.route("/para/<int:para_num>")
 def view_para(para_num: int):
-    """Open the Quran PDF Reader page for a specific Para (1–30)."""
+    """Open the direct Quran reader page showing the Para pages inline (no PDF viewer)."""
     base_dir = Path(current_app.config["BASE_DIR"])
     para = get_para(base_dir, para_num)
     if para is None:
@@ -35,20 +35,4 @@ def view_para(para_num: int):
         para=para,
         prev_para=prev_para,
         next_para=next_para,
-    )
-
-
-@quran_bp.route("/para/<int:para_num>/pdf")
-def serve_para_pdf(para_num: int):
-    """Stream the verified Para PDF inline for viewing or downloading."""
-    base_dir = Path(current_app.config["BASE_DIR"])
-    pdf_path = find_para_pdf(base_dir, para_num)
-    if pdf_path is None:
-        abort(404)
-
-    return send_file(
-        pdf_path,
-        mimetype="application/pdf",
-        as_attachment=False,
-        download_name=pdf_path.name,
     )

@@ -27,8 +27,7 @@
                 {% elif para.contents_en %}
                   {{ para.contents_en }}
                 {% endif %}
-                {% if para.pages %} · {{ para.pages }} {{ t('quran.pages_label') }}{% endif %}
-                {% if para.size_mb %} · {{ para.size_mb }} MB{% endif %}
+                · {{ para.page_count }} {{ t('quran.pages_label') }}
               {% else %}
                 {{ para.name_hi }}
               {% endif %}
@@ -38,24 +37,37 @@
       </div>
 
       {% if para.available %}
-      <div class="d-flex flex-wrap gap-2">
-        <a
-          href="{{ url_for('quran.serve_para_pdf', para_num=para.number) }}"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="btn btn-outline-emerald d-inline-flex align-items-center gap-2"
-        >
-          <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
-          <span>{{ t('quran.open_new_tab') }}</span>
-        </a>
-        <a
-          href="{{ url_for('quran.serve_para_pdf', para_num=para.number) }}"
-          download="{{ para.filename }}"
-          class="btn btn-emerald d-inline-flex align-items-center gap-2"
-        >
-          <i class="bi bi-download" aria-hidden="true"></i>
-          <span>{{ t('quran.download_pdf') }}</span>
-        </a>
+      <!-- Reader Controls (Scroll / Single Page, Jump, Zoom, Paper Tone) -->
+      <div class="d-flex flex-wrap align-items-center gap-2 reader-toolbar">
+        <div class="btn-group btn-group-sm" role="group" aria-label="{{ t('quran.reading_mode') }}">
+          <button type="button" class="btn btn-emerald" id="modeScrollBtn">
+            <i class="bi bi-arrows-vertical" aria-hidden="true"></i> {{ t('quran.scroll_mode') }}
+          </button>
+          <button type="button" class="btn btn-outline-emerald" id="modeSingleBtn">
+            <i class="bi bi-file-earmark-text" aria-hidden="true"></i> {{ t('quran.single_mode') }}
+          </button>
+        </div>
+
+        <select id="pageJumpSelect" class="form-select form-select-sm" style="width: auto;" aria-label="{{ t('quran.jump_page') }}">
+          {% for _ in para.page_files %}
+          <option value="{{ loop.index }}">{{ t('quran.page_label') }} {{ loop.index }} / {{ para.page_count }}</option>
+          {% endfor %}
+        </select>
+
+        <div class="btn-group btn-group-sm" role="group" aria-label="Zoom controls">
+          <button type="button" class="btn btn-outline-emerald" id="zoomOutBtn" title="{{ t('quran.zoom_out') }}" aria-label="{{ t('quran.zoom_out') }}">
+            <i class="bi bi-zoom-out" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="btn btn-outline-emerald" id="zoomResetBtn" disabled>100%</button>
+          <button type="button" class="btn btn-outline-emerald" id="zoomInBtn" title="{{ t('quran.zoom_in') }}" aria-label="{{ t('quran.zoom_in') }}">
+            <i class="bi bi-zoom-in" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <button type="button" class="btn btn-sm btn-outline-emerald" id="paperInvertBtn" title="{{ t('quran.night_paper') }}">
+          <i class="bi bi-circle-half" aria-hidden="true"></i>
+          <span class="d-none d-sm-inline">{{ t('quran.night_paper') }}</span>
+        </button>
       </div>
       {% endif %}
     </div>
@@ -65,30 +77,65 @@
 <section class="py-4">
   <div class="container">
     {% if para.available %}
-      <div class="pdf-viewer-shell shadow-sm mb-4">
-        <iframe
-          src="{{ url_for('quran.serve_para_pdf', para_num=para.number) }}#view=FitH"
-          title="{{ t('quran.para_label') }} {{ para.code }} PDF"
-          class="pdf-viewer-frame"
-          loading="lazy"
-        ></iframe>
-        <div class="p-3 text-center small text-secondary-custom border-top" style="border-color: var(--border-subtle) !important;">
-          {{ t('quran.pdf_fallback_prefix') }}
-          <a href="{{ url_for('quran.serve_para_pdf', para_num=para.number) }}" target="_blank" rel="noopener noreferrer" class="fw-semibold text-emerald">
-            {{ t('quran.open_new_tab') }}
-          </a>
-        </div>
+      <!-- Single-page navigation top bar (shown only in Single Page mode) -->
+      <div id="singlePageControlsTop" class="d-none justify-content-between align-items-center mb-3 gap-2">
+        <button type="button" class="btn btn-sm btn-outline-emerald" id="prevPageTopBtn">
+          <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ t('quran.prev_page') }}
+        </button>
+        <span class="small fw-semibold text-emerald" id="singlePageCounter">
+          {{ t('quran.page_label') }} 1 / {{ para.page_count }}
+        </span>
+        <button type="button" class="btn btn-sm btn-outline-emerald" id="nextPageTopBtn">
+          {{ t('quran.next_page') }} <i class="bi bi-arrow-right" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <!-- Direct Quran Pages Stack (NO PDF Viewer / NO iframe) -->
+      <div id="mushafReaderContainer" class="mushaf-reader-container" data-total-pages="{{ para.page_count }}">
+        {% for page_rel in para.page_files %}
+        <article
+          class="mushaf-page-card"
+          id="mushaf-page-{{ loop.index }}"
+          data-page-number="{{ loop.index }}"
+        >
+          <div class="mushaf-page-header">
+            <span class="small fw-semibold text-emerald">
+              {{ t('quran.para_label') }} {{ para.code }} · {{ para.name_en }}
+            </span>
+            <span class="small text-muted-custom">
+              {{ t('quran.page_label') }} {{ loop.index }} / {{ para.page_count }}
+            </span>
+          </div>
+          <div class="mushaf-page-image-wrap">
+            <img
+              src="{{ url_for('static', filename=page_rel) }}"
+              alt="{{ t('quran.para_label') }} {{ para.code }} – {{ t('quran.page_label') }} {{ loop.index }}"
+              class="mushaf-page-image"
+              loading="{{ 'eager' if loop.index <= 2 else 'lazy' }}"
+              decoding="async"
+            />
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+
+      <!-- Single-page navigation bottom bar (shown only in Single Page mode) -->
+      <div id="singlePageControlsBottom" class="d-none justify-content-between align-items-center mt-3 gap-2">
+        <button type="button" class="btn btn-sm btn-outline-emerald" id="prevPageBottomBtn">
+          <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ t('quran.prev_page') }}
+        </button>
+        <span class="small text-muted-custom">{{ t('quran.keyboard_hint') }}</span>
+        <button type="button" class="btn btn-sm btn-outline-emerald" id="nextPageBottomBtn">
+          {{ t('quran.next_page') }} <i class="bi bi-arrow-right" aria-hidden="true"></i>
+        </button>
       </div>
     {% else %}
       <div class="portal-card text-center py-5 mx-auto mb-4" style="max-width: 620px;">
         <span class="icon-box mx-auto" aria-hidden="true">
-          <i class="bi bi-file-earmark-arrow-up"></i>
+          <i class="bi bi-book"></i>
         </span>
-        <h2 class="h4 fw-bold mb-2">{{ t('quran.para_label') }} {{ para.code }} — {{ t('quran.not_uploaded_title') }}</h2>
-        <p class="text-secondary-custom mb-3">{{ t('quran.not_uploaded_desc') }}</p>
-        <p class="small text-muted-custom mb-4">
-          <code>{{ para.filename }}</code>
-        </p>
+        <h2 class="h4 fw-bold mb-2">{{ t('quran.para_label') }} {{ para.code }} — {{ t('quran.not_added_title') }}</h2>
+        <p class="text-secondary-custom mb-4">{{ t('quran.not_added_desc') }}</p>
         <a href="{{ url_for('quran.index') }}" class="btn btn-emerald">
           {{ t('quran.back_to_list') }}
         </a>
@@ -96,7 +143,7 @@
     {% endif %}
 
     <!-- Previous / Next Para Navigation -->
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-5 pt-3 border-top" style="border-color: var(--border-subtle) !important;">
       {% if prev_para %}
       <a href="{{ url_for('quran.view_para', para_num=prev_para) }}" class="btn btn-outline-emerald d-inline-flex align-items-center gap-2">
         <i class="bi bi-arrow-left" aria-hidden="true"></i>
@@ -121,4 +168,111 @@
     </div>
   </div>
 </section>
+{% endblock %}
+
+{% block extra_scripts %}
+{% if para.available %}
+<script>
+  (function () {
+    const container = document.getElementById("mushafReaderContainer");
+    if (!container) return;
+
+    const totalPages = parseInt(container.dataset.totalPages || "0", 10);
+    const cards = Array.from(container.querySelectorAll(".mushaf-page-card"));
+    const jumpSelect = document.getElementById("pageJumpSelect");
+    const modeScrollBtn = document.getElementById("modeScrollBtn");
+    const modeSingleBtn = document.getElementById("modeSingleBtn");
+    const topBar = document.getElementById("singlePageControlsTop");
+    const bottomBar = document.getElementById("singlePageControlsBottom");
+    const counter = document.getElementById("singlePageCounter");
+    const prevTop = document.getElementById("prevPageTopBtn");
+    const nextTop = document.getElementById("nextPageTopBtn");
+    const prevBottom = document.getElementById("prevPageBottomBtn");
+    const nextBottom = document.getElementById("nextPageBottomBtn");
+    const zoomOutBtn = document.getElementById("zoomOutBtn");
+    const zoomInBtn = document.getElementById("zoomInBtn");
+    const zoomResetBtn = document.getElementById("zoomResetBtn");
+    const paperInvertBtn = document.getElementById("paperInvertBtn");
+
+    let mode = "scroll";
+    let currentPage = 1;
+    let zoomPct = 100;
+
+    function updateZoom() {
+      const clamped = Math.max(70, Math.min(160, zoomPct));
+      zoomPct = clamped;
+      container.style.setProperty("--mushaf-max-width", Math.round(780 * (zoomPct / 100)) + "px");
+      if (zoomResetBtn) zoomResetBtn.textContent = zoomPct + "%";
+    }
+
+    function renderMode() {
+      const isSingle = mode === "single";
+      modeScrollBtn.className = isSingle ? "btn btn-outline-emerald" : "btn btn-emerald";
+      modeSingleBtn.className = isSingle ? "btn btn-emerald" : "btn btn-outline-emerald";
+      topBar.classList.toggle("d-none", !isSingle);
+      topBar.classList.toggle("d-flex", isSingle);
+      bottomBar.classList.toggle("d-none", !isSingle);
+      bottomBar.classList.toggle("d-flex", isSingle);
+
+      cards.forEach(function (card) {
+        const num = parseInt(card.dataset.pageNumber || "0", 10);
+        card.classList.toggle("d-none", isSingle && num !== currentPage);
+      });
+
+      if (counter) {
+        counter.textContent = "{{ t('quran.page_label') }} " + currentPage + " / " + totalPages;
+      }
+      if (jumpSelect) jumpSelect.value = String(currentPage);
+      [prevTop, prevBottom].forEach(function (btn) { if (btn) btn.disabled = currentPage <= 1; });
+      [nextTop, nextBottom].forEach(function (btn) { if (btn) btn.disabled = currentPage >= totalPages; });
+    }
+
+    function goToPage(pageNum, scrollToTop) {
+      currentPage = Math.max(1, Math.min(totalPages, pageNum));
+      if (mode === "single") {
+        renderMode();
+        if (scrollToTop) container.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        const target = document.getElementById("mushaf-page-" + currentPage);
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (jumpSelect) jumpSelect.value = String(currentPage);
+      }
+    }
+
+    // Apply subtle dark-paper mode automatically if site theme is dark
+    if (document.documentElement.getAttribute("data-theme") === "dark") {
+      container.classList.add("mushaf-night-paper");
+      if (paperInvertBtn) paperInvertBtn.classList.replace("btn-outline-emerald", "btn-emerald");
+    }
+
+    modeScrollBtn.addEventListener("click", function () { mode = "scroll"; renderMode(); });
+    modeSingleBtn.addEventListener("click", function () { mode = "single"; renderMode(); });
+    jumpSelect.addEventListener("change", function () { goToPage(parseInt(jumpSelect.value, 10), true); });
+    [prevTop, prevBottom].forEach(function (btn) {
+      btn.addEventListener("click", function () { goToPage(currentPage - 1, true); });
+    });
+    [nextTop, nextBottom].forEach(function (btn) {
+      btn.addEventListener("click", function () { goToPage(currentPage + 1, true); });
+    });
+    zoomOutBtn.addEventListener("click", function () { zoomPct -= 15; updateZoom(); });
+    zoomInBtn.addEventListener("click", function () { zoomPct += 15; updateZoom(); });
+    paperInvertBtn.addEventListener("click", function () {
+      const active = container.classList.toggle("mushaf-night-paper");
+      paperInvertBtn.classList.toggle("btn-emerald", active);
+      paperInvertBtn.classList.toggle("btn-outline-emerald", !active);
+    });
+
+    // Keyboard navigation in Single Page mode
+    document.addEventListener("keydown", function (e) {
+      if (mode !== "single") return;
+      if (e.target && ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
+      if (e.key === "ArrowRight") goToPage(currentPage + 1, true);
+      if (e.key === "ArrowLeft") goToPage(currentPage - 1, true);
+    });
+
+    updateZoom();
+    renderMode();
+  })();
+</script>
+{% endif %}
 {% endblock %}
