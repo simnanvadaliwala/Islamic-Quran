@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from flask import (
     Blueprint,
     current_app,
@@ -15,6 +17,8 @@ from flask import (
 )
 
 from services.i18n import translate
+from services.prayer_service import DEFAULT_PRESET, ZONE_PRESETS, fetch_prayer_times_by_city
+from services.quran_data import get_all_paras
 from services.security import is_safe_redirect_url, is_valid_email
 
 main_bp = Blueprint("main", __name__)
@@ -22,8 +26,22 @@ main_bp = Blueprint("main", __name__)
 
 @main_bp.route("/")
 def home():
-    """Render the responsive homepage."""
-    return render_template("index.html")
+    """Render homepage: live Prayer Times FIRST, then Quran (30 Paras) immediately below."""
+    base_dir = Path(current_app.config["BASE_DIR"])
+    prayer_result = fetch_prayer_times_by_city(
+        city=DEFAULT_PRESET["city"],
+        country=DEFAULT_PRESET["country"],
+        timezone_str=DEFAULT_PRESET["timezone"],
+        method=DEFAULT_PRESET["method"],
+        school=DEFAULT_PRESET["school"],
+    )
+    paras = get_all_paras(base_dir)
+    return render_template(
+        "index.html",
+        prayer_result=prayer_result,
+        prayer_presets=ZONE_PRESETS[:6],
+        paras=paras,
+    )
 
 
 @main_bp.route("/about")

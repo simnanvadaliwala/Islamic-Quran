@@ -127,6 +127,41 @@ def _format_12h(hhmm: str) -> str:
         return hhmm
 
 
+def compute_next_prayer(prayers: list[dict[str, str]], tz_name: str) -> dict[str, Any] | None:
+    """Compute the upcoming obligatory Salah (Fajr, Dhuhr, Asr, Maghrib, Isha) server-side."""
+    try:
+        now = datetime.now(ZoneInfo(tz_name))
+    except Exception:
+        now = datetime.utcnow()
+    now_sec = now.hour * 3600 + now.minute * 60 + now.second
+
+    best: dict[str, Any] | None = None
+    best_diff = 10**9
+    for item in prayers:
+        if item.get("key") == "Sunrise":
+            continue
+        t24 = item.get("time_24", "")
+        if ":" not in t24:
+            continue
+        try:
+            hh, mm = [int(p) for p in t24.split(":")[:2]]
+        except ValueError:
+            continue
+        diff = (hh * 3600 + mm * 60) - now_sec
+        if diff <= 0:
+            diff += 86400
+        if diff < best_diff:
+            best_diff = diff
+            hrs = diff // 3600
+            mins = (diff % 3600) // 60
+            secs = diff % 60
+            best = {
+                **item,
+                "countdown": f"{hrs:02d}h {mins:02d}m {secs:02d}s",
+            }
+    return best
+
+
 def _normalize_response(payload: dict[str, Any], label: str, fallback_tz: str, method: int, school: int) -> dict[str, Any]:
     data = payload.get("data") or {}
     raw_timings = data.get("timings") or {}
@@ -165,6 +200,7 @@ def _normalize_response(payload: dict[str, Any], label: str, fallback_tz: str, m
         "prayers": prayers,
         "imsak_12": _format_12h(_clean_time(raw_timings.get("Imsak", ""))),
         "midnight_12": _format_12h(_clean_time(raw_timings.get("Midnight", ""))),
+        "next_prayer": compute_next_prayer(prayers, resolved_tz),
     }
 
 
@@ -203,7 +239,8 @@ def fetch_prayer_times_by_city(
     cache_key = ("city", safe_city.lower(), safe_country.lower(), safe_tz, safe_method, safe_school, today_key)
     cached = _cache_get(cache_key)
     if cached:
-        return cached
+        # Refresh next_prayer live so cached prayer tables always show the current upcoming Salah
+        return {**cached, "next_prayer": compute_next_prayer(cached.get("prayers", []), cached.get("timezone", "UTC"))}
 
     params: dict[str, Any] = {
         "city": safe_city,
@@ -250,7 +287,8 @@ def fetch_prayer_times_by_coords(
     cache_key = ("coords", lat_r, lon_r, safe_tz, safe_method, safe_school, today_key)
     cached = _cache_get(cache_key)
     if cached:
-        return cached
+        # Refresh next_prayer live so cached prayer tables always show the current upcoming Salah
+        return {**cached, "next_prayer": compute_next_prayer(cached.get("prayers", []), cached.get("timezone", "UTC"))}
 
     params: dict[str, Any] = {
         "latitude": lat_r,

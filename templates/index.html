@@ -1,162 +1,160 @@
 {% extends "base.html" %}
 
 {% block content %}
-<!-- Hero Section -->
-<section class="hero-section geometric-bg">
+<!-- 1. FIRST SECTION: LIVE PRAYER TIMES (Immediately visible on opening website) -->
+<section class="py-3 py-md-4 geometric-bg" style="border-bottom: 1px solid var(--border-subtle);">
   <div class="container">
-    <div class="row align-items-center g-5">
-      <div class="col-lg-6">
-        <span class="eyebrow-badge mb-3">
-          <i class="bi bi-stars" aria-hidden="true"></i>
-          <span>{{ t('hero.eyebrow') }}</span>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+      <h1 class="h5 fw-bold mb-0 d-flex align-items-center gap-2">
+        <i class="bi bi-clock-history text-emerald" aria-hidden="true"></i>
+        <span>{{ t('prayer.title') }}</span>
+      </h1>
+      <a href="{{ url_for('prayer.index') }}" class="btn btn-sm btn-outline-emerald d-inline-flex align-items-center gap-1">
+        <i class="bi bi-sliders" aria-hidden="true"></i>
+        <span>{{ t('prayer.change_zone') }}</span>
+      </a>
+    </div>
+
+    {% if prayer_result and prayer_result.ok %}
+    <div class="prayer-hero-banner prayer-hero-compact mb-3" id="homePrayerBanner" data-timezone="{{ prayer_result.timezone }}">
+      <div class="row align-items-center g-2">
+        <div class="col-md-6">
+          <div class="small text-white-50 fw-semibold">
+            <i class="bi bi-geo-alt-fill me-1" aria-hidden="true"></i>{{ prayer_result.location_label }} · {{ prayer_result.timezone }}
+          </div>
+          <div class="h2 fw-bold text-white mb-0" id="homeLiveClock" dir="ltr">--:--:--</div>
+          <div class="small text-white">{{ prayer_result.gregorian_readable }} · <span class="fw-semibold">{{ prayer_result.hijri_date }}</span></div>
+        </div>
+        <div class="col-md-6 text-md-end">
+          <span class="badge rounded-pill px-3 py-1 mb-1 prayer-next-pill">{{ t('prayer.next_prayer') }}</span>
+          <div class="h3 fw-bold text-white mb-0" id="homeNextName">
+            {% if prayer_result.next_prayer %}
+              {% if current_lang == 'ar' %}{{ prayer_result.next_prayer.ar }}{% elif current_lang == 'hi' %}{{ prayer_result.next_prayer.hi }}{% else %}{{ prayer_result.next_prayer.en }}{% endif %}
+              ({{ prayer_result.next_prayer.time_12 }})
+            {% else %}
+              —
+            {% endif %}
+          </div>
+          <div class="fs-5 text-white fw-semibold" id="homeNextCountdown" dir="ltr">
+            {{ prayer_result.next_prayer.countdown if prayer_result.next_prayer else '--h --m --s' }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-2 mb-2" id="homePrayerGrid">
+      {% for item in prayer_result.prayers %}
+      {% set is_next = prayer_result.next_prayer and prayer_result.next_prayer.key == item.key %}
+      <div class="col-6 col-md-4 col-lg-2">
+        <div
+          class="prayer-card text-center h-100 py-2 px-2 home-prayer-card {% if is_next %}prayer-card-next{% endif %}"
+          data-prayer-label="{% if current_lang == 'ar' %}{{ item.ar }}{% elif current_lang == 'hi' %}{{ item.hi }}{% else %}{{ item.en }}{% endif %}"
+          data-time-24="{{ item.time_24 }}"
+          data-is-salah="{{ 'false' if item.key == 'Sunrise' else 'true' }}"
+        >
+          <div class="home-next-badge-slot">
+            {% if is_next %}
+            <span class="prayer-card-badge">{{ t('prayer.next_badge') }}</span>
+            {% endif %}
+          </div>
+          <div class="arabic-text fs-6 text-emerald" lang="ar">{{ item.ar }}</div>
+          <div class="small fw-bold">
+            {% if current_lang == 'ar' %}{{ item.ar }}{% elif current_lang == 'hi' %}{{ item.hi }}{% else %}{{ item.en }}{% endif %}
+          </div>
+          <div class="prayer-time-value fs-6" dir="ltr">{{ item.time_12 }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <div class="d-flex flex-wrap gap-1">
+        {% for p in prayer_presets %}
+        <a href="{{ url_for('prayer.index', preset=p.id) }}" class="zone-pill text-decoration-none py-1 px-2 small">{{ p.city }}</a>
+        {% endfor %}
+      </div>
+      <a href="{{ url_for('prayer.index') }}" class="small fw-semibold text-emerald text-decoration-none">
+        {{ t('prayer.all_zones_link') }} <i class="bi bi-arrow-right" aria-hidden="true"></i>
+      </a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- 2. SECOND SECTION: HOLY QURAN (30 PARAS DIRECTLY BELOW PRAYER TIMES) -->
+<section class="py-4" id="home-quran">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+      <div>
+        <h2 class="h4 fw-bold mb-0 d-flex align-items-center gap-2">
+          <i class="bi bi-book-half text-emerald" aria-hidden="true"></i>
+          <span>{{ t('quran.title') }}</span>
+        </h2>
+        <p class="small text-secondary-custom mb-0">{{ t('quran.voice_badge') }}</p>
+      </div>
+      <a href="{{ url_for('quran.index') }}" class="btn btn-sm btn-emerald d-inline-flex align-items-center gap-1">
+        <span>{{ t('quran.all_paras') }} (01–30)</span>
+        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+      </a>
+    </div>
+
+    <div class="row g-2">
+      {% for para in paras[:12] %}
+      <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+        <a href="{{ url_for('quran.view_para', para_num=para.number) }}" class="para-card para-card-available text-decoration-none d-block h-100 py-2 px-3">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="para-number-badge" style="min-width: 34px; height: 34px; font-size: 0.85rem; border-radius: 9px;">{{ para.code }}</span>
+            <span class="arabic-text text-emerald fs-6" lang="ar">{{ para.name_ar }}</span>
+          </div>
+          <div class="small fw-bold text-truncate" style="color: var(--text-primary);">{{ para.name_en }}</div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="text-center mt-3">
+      <a href="{{ url_for('quran.index') }}" class="btn btn-outline-emerald btn-sm d-inline-flex align-items-center gap-2">
+        <i class="bi bi-headphones" aria-hidden="true"></i>
+        <span>{{ t('quran.read_and_listen') }} — {{ t('quran.all_paras') }} (01–30)</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- 3. VERIFIED VERSE FOR REFLECTION -->
+<section class="surface-alt py-4">
+  <div class="container">
+    <article class="ayah-showcase mx-auto" style="max-width: 820px;" aria-label="{{ t('featured_ayah.label') }}">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <span class="badge rounded-pill px-3 py-2 fw-semibold" style="background-color: var(--emerald-100); color: var(--emerald-700);">
+          {{ t('featured_ayah.label') }}
         </span>
-        <h1 class="hero-title mb-3">{{ t('hero.heading') }}</h1>
-        <p class="hero-desc mb-4">{{ t('hero.description') }}</p>
-
-        <div class="d-flex flex-wrap gap-3 mb-4">
-          <a href="{{ url_for('quran.index') }}" class="btn btn-emerald d-inline-flex align-items-center gap-2">
-            <i class="bi bi-book" aria-hidden="true"></i>
-            <span>{{ t('hero.cta_quran') }}</span>
-          </a>
-          <a href="{{ url_for('prayer.index') }}" class="btn btn-outline-emerald d-inline-flex align-items-center gap-2">
-            <i class="bi bi-clock-history" aria-hidden="true"></i>
-            <span>{{ t('nav.prayer_times') }}</span>
-          </a>
-          <a href="{{ url_for('main.about') }}" class="btn btn-link text-emerald fw-semibold text-decoration-none d-inline-flex align-items-center gap-1 px-2">
-            <span>{{ t('hero.cta_about') }}</span>
-            <i class="bi bi-arrow-right" aria-hidden="true"></i>
-          </a>
-        </div>
-
-        <div class="phase-strip d-inline-flex align-items-center gap-2">
-          <i class="bi bi-check-circle-fill flex-shrink-0" aria-hidden="true"></i>
-          <span>{{ t('status.phase_banner') }}</span>
-        </div>
+        <span class="small fw-semibold text-muted-custom">{{ t('featured_ayah.reference') }}</span>
       </div>
 
-      <!-- Verified Verse Showcase Card (Surah Ash-Sharh 94:5-6) -->
-      <div class="col-lg-6">
-        <article class="ayah-showcase" aria-label="{{ t('featured_ayah.label') }}">
-          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <span class="badge rounded-pill px-3 py-2 fw-semibold" style="background-color: var(--emerald-100); color: var(--emerald-700);">
-              {{ t('featured_ayah.label') }}
-            </span>
-            <span class="small fw-semibold text-muted-custom">{{ t('featured_ayah.reference') }}</span>
-          </div>
+      <p class="ayah-arabic-display arabic-text" lang="ar">
+        فَإِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرًا ۝ إِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرًا
+      </p>
 
-          <div class="ayah-ornament-divider" aria-hidden="true">
-            <i class="bi bi-diamond-fill small"></i>
-          </div>
-
-          <p class="ayah-arabic-display arabic-text" lang="ar">
-            فَإِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرًا ۝ إِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرًا
-          </p>
-
-          <div class="ayah-ornament-divider" aria-hidden="true">
-            <i class="bi bi-diamond-fill small"></i>
-          </div>
-
-          <div class="ayah-translation-block" lang="en" dir="ltr">
-            <p>“For indeed, with hardship [will be] ease. Indeed, with hardship [will be] ease.”</p>
-            <span class="ayah-translation-source">{{ t('featured_ayah.source_en') }}</span>
-          </div>
-
-          <div class="ayah-translation-block mb-0" lang="hi" dir="ltr">
-            <p>“तो (हाँ) पस बेशक दुशवारी के साथ ही आसानी है। बेशक दुशवारी के साथ ही आसानी है।”</p>
-            <span class="ayah-translation-source">{{ t('featured_ayah.source_hi') }}</span>
-          </div>
-        </article>
+      <div class="ayah-translation-block" lang="en" dir="ltr">
+        <p>“For indeed, with hardship [will be] ease. Indeed, with hardship [will be] ease.”</p>
+        <span class="ayah-translation-source">{{ t('featured_ayah.source_en') }}</span>
       </div>
-    </div>
+
+      <div class="ayah-translation-block mb-0" lang="hi" dir="ltr">
+        <p>“तो (हाँ) पस बेशक दुशवारी के साथ ही आसानी है। बेशक दुशवारी के साथ ही आसानी है।”</p>
+        <span class="ayah-translation-source">{{ t('featured_ayah.source_hi') }}</span>
+      </div>
+    </article>
   </div>
 </section>
 
-<!-- Key Metrics Strip -->
-<section class="py-4">
+<!-- 4. SIX CANONICAL HADITH COLLECTIONS -->
+<section id="hadith-collections" class="py-5">
   <div class="container">
-    <div class="row g-3">
-      <div class="col-6 col-lg-3">
-        <div class="stat-card">
-          <div class="stat-value">{{ t('stats.surahs') }}</div>
-          <div class="stat-label">{{ t('stats.surahs_label') }}</div>
-        </div>
-      </div>
-      <div class="col-6 col-lg-3">
-        <div class="stat-card">
-          <div class="stat-value">{{ t('stats.ayahs') }}</div>
-          <div class="stat-label">{{ t('stats.ayahs_label') }}</div>
-        </div>
-      </div>
-      <div class="col-6 col-lg-3">
-        <div class="stat-card">
-          <div class="stat-value">{{ t('stats.collections') }}</div>
-          <div class="stat-label">{{ t('stats.collections_label') }}</div>
-        </div>
-      </div>
-      <div class="col-6 col-lg-3">
-        <div class="stat-card">
-          <div class="stat-value">{{ t('stats.languages') }}</div>
-          <div class="stat-label">{{ t('stats.languages_label') }}</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- Core Modules -->
-<section id="explore-modules" class="py-5">
-  <div class="container">
-    <div class="text-center mx-auto mb-5" style="max-width: 650px;">
-      <h2 class="fw-bold mb-2">{{ t('sections.explore_title') }}</h2>
-      <p class="text-secondary-custom mb-0">{{ t('sections.explore_subtitle') }}</p>
-    </div>
-
-    <div class="row g-4">
-      <div class="col-md-4">
-        <a href="{{ url_for('quran.index') }}" class="portal-card d-flex flex-column text-decoration-none">
-          <span class="icon-box" aria-hidden="true"><i class="bi bi-book-half"></i></span>
-          <h3 class="h5 fw-bold mb-2" style="color: var(--text-primary);">{{ t('sections.quran_card_title') }}</h3>
-          <p class="text-secondary-custom small flex-grow-1">{{ t('sections.quran_card_desc') }}</p>
-          <span class="small fw-semibold text-emerald d-inline-flex align-items-center gap-1 mt-2">
-            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
-            <span>{{ t('sections.phase_live') }} · 01–30 Paras</span>
-          </span>
-        </a>
-      </div>
-
-      <div class="col-md-4">
-        <div class="portal-card d-flex flex-column">
-          <span class="icon-box" aria-hidden="true"><i class="bi bi-journal-bookmark"></i></span>
-          <h3 class="h5 fw-bold mb-2">{{ t('sections.hadith_card_title') }}</h3>
-          <p class="text-secondary-custom small flex-grow-1">{{ t('sections.hadith_card_desc') }}</p>
-          <span class="small fw-semibold text-emerald d-inline-flex align-items-center gap-1 mt-2">
-            <i class="bi bi-clock-history" aria-hidden="true"></i>
-            <span>{{ t('sections.phase_next') }} · Phase 5</span>
-          </span>
-        </div>
-      </div>
-
-      <div class="col-md-4">
-        <a href="{{ url_for('prayer.index') }}" class="portal-card d-flex flex-column text-decoration-none">
-          <span class="icon-box" aria-hidden="true"><i class="bi bi-clock-history"></i></span>
-          <h3 class="h5 fw-bold mb-2" style="color: var(--text-primary);">{{ t('prayer.card_title') }}</h3>
-          <p class="text-secondary-custom small flex-grow-1">{{ t('prayer.card_desc') }}</p>
-          <span class="small fw-semibold text-emerald d-inline-flex align-items-center gap-1 mt-2">
-            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
-            <span>{{ t('sections.phase_live') }} · {{ t('prayer.badge') }}</span>
-          </span>
-        </a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- Six Canonical Hadith Collections -->
-<section id="hadith-collections" class="surface-alt py-5">
-  <div class="container">
-    <div class="text-center mx-auto mb-5" style="max-width: 650px;">
-      <h2 class="fw-bold mb-2">{{ t('sections.collections_title') }}</h2>
-      <p class="text-secondary-custom mb-0">{{ t('sections.collections_subtitle') }}</p>
+    <div class="text-center mx-auto mb-4" style="max-width: 650px;">
+      <h2 class="h4 fw-bold mb-2">{{ t('sections.collections_title') }}</h2>
+      <p class="text-secondary-custom small mb-0">{{ t('sections.collections_subtitle') }}</p>
     </div>
 
     <div class="row g-3">
@@ -183,31 +181,91 @@
     </div>
   </div>
 </section>
+{% endblock %}
 
-<!-- Integrity & Quality Principles -->
-<section class="py-5">
-  <div class="container">
-    <div class="text-center mx-auto mb-5" style="max-width: 620px;">
-      <h2 class="fw-bold mb-2">{{ t('sections.principles_title') }}</h2>
-    </div>
+{% block extra_scripts %}
+<script>
+  (function () {
+    const banner = document.getElementById("homePrayerBanner");
+    if (!banner) return;
 
-    <div class="row g-4">
-      {% set principles = [
-        ('bi-shield-check', 'sections.principle_1_title', 'sections.principle_1_desc'),
-        ('bi-patch-check', 'sections.principle_2_title', 'sections.principle_2_desc'),
-        ('bi-translate', 'sections.principle_3_title', 'sections.principle_3_desc'),
-        ('bi-brightness-high', 'sections.principle_4_title', 'sections.principle_4_desc')
-      ] %}
-      {% for icon, title_key, desc_key in principles %}
-      <div class="col-md-6 col-lg-3">
-        <div class="portal-card">
-          <span class="icon-box" aria-hidden="true"><i class="bi {{ icon }}"></i></span>
-          <h3 class="h6 fw-bold mb-2">{{ t(title_key) }}</h3>
-          <p class="text-secondary-custom small mb-0">{{ t(desc_key) }}</p>
-        </div>
-      </div>
-      {% endfor %}
-    </div>
-  </div>
-</section>
+    const tz = banner.dataset.timezone || "UTC";
+    const nextBadgeText = "{{ t('prayer.next_badge') }}";
+    const clockEl = document.getElementById("homeLiveClock");
+    const nextNameEl = document.getElementById("homeNextName");
+    const countdownEl = document.getElementById("homeNextCountdown");
+    const cards = Array.from(document.querySelectorAll(".home-prayer-card"));
+
+    function getZoneNowParts(timeZone) {
+      try {
+        const fmt = new Intl.DateTimeFormat("en-GB", {
+          timeZone: timeZone,
+          hour12: false,
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        });
+        const parts = fmt.formatToParts(new Date());
+        const map = {};
+        parts.forEach(function (p) { map[p.type] = p.value; });
+        const h = parseInt(map.hour, 10) % 24;
+        const m = parseInt(map.minute, 10);
+        const s = parseInt(map.second, 10);
+        return { h, m, s, totalSec: h * 3600 + m * 60 + s };
+      } catch (_) {
+        const d = new Date();
+        return { h: d.getHours(), m: d.getMinutes(), s: d.getSeconds(), totalSec: d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds() };
+      }
+    }
+
+    function format12Clock(h, m, s) {
+      const suffix = h >= 12 ? "PM" : "AM";
+      const h12 = h % 12 || 12;
+      return String(h12).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0") + " " + suffix;
+    }
+
+    function formatCountdown(diffSec) {
+      const hrs = Math.floor(diffSec / 3600);
+      const mins = Math.floor((diffSec % 3600) / 60);
+      const secs = diffSec % 60;
+      return String(hrs).padStart(2, "0") + "h " + String(mins).padStart(2, "0") + "m " + String(secs).padStart(2, "0") + "s";
+    }
+
+    function tick() {
+      const now = getZoneNowParts(tz);
+      if (clockEl) clockEl.textContent = format12Clock(now.h, now.m, now.s);
+
+      let nextCard = null;
+      let nextDiff = Infinity;
+
+      cards.forEach(function (card) {
+        card.classList.remove("prayer-card-next");
+        const slot = card.querySelector(".home-next-badge-slot");
+        if (slot) slot.innerHTML = "";
+        if (card.dataset.isSalah !== "true") return;
+        const parts = (card.dataset.time24 || "").split(":");
+        if (parts.length !== 2) return;
+        const targetSec = parseInt(parts[0], 10) * 3600 + parseInt(parts[1], 10) * 60;
+        let diff = targetSec - now.totalSec;
+        if (diff <= 0) diff += 86400;
+        if (diff < nextDiff) {
+          nextDiff = diff;
+          nextCard = card;
+        }
+      });
+
+      if (nextCard) {
+        nextCard.classList.add("prayer-card-next");
+        const slot = nextCard.querySelector(".home-next-badge-slot");
+        if (slot) slot.innerHTML = '<span class="prayer-card-badge">' + nextBadgeText + '</span>';
+        const timeText = nextCard.querySelector(".prayer-time-value").textContent;
+        if (nextNameEl) nextNameEl.textContent = nextCard.dataset.prayerLabel + " (" + timeText + ")";
+        if (countdownEl) countdownEl.textContent = formatCountdown(nextDiff);
+      }
+    }
+
+    tick();
+    setInterval(tick, 1000);
+  })();
+</script>
 {% endblock %}
