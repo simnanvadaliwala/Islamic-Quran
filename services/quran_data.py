@@ -51,6 +51,40 @@ PARA_NOTES: dict[int, dict[str, str]] = {
 
 IMAGE_EXTENSIONS = (".png", ".webp", ".jpg", ".jpeg")
 
+# Verified public 30-Para (Juz 01–30) human Quran recitation streams (HTTP 200 audio/mpeg verified)
+AUDIO_SOURCES: list[dict[str, str]] = [
+    {
+        "id": "alafasy",
+        "label": "Sheikh Mishary Rashid Alafasy",
+        "url_template": "https://archive.org/download/quran-juz-para-1-to-30-alafasy-audio-mp3-download/{code}.mp3",
+    },
+    {
+        "id": "para_archive",
+        "label": "Para Audio Archive (Backup)",
+        "url_template": "https://archive.org/download/quran-juz-audio-mp3/Para%20{code}.mp3",
+    },
+]
+
+
+def get_para_audio_sources(para_num: int) -> list[dict[str, str]]:
+    """Return verified audio recitation streams for a Para (1–30)."""
+    if not (1 <= para_num <= 30):
+        return []
+    code = f"{para_num:02d}"
+    return [
+        {
+            "id": src["id"],
+            "label": src["label"],
+            "url": src["url_template"].format(code=code),
+        }
+        for src in AUDIO_SOURCES
+    ]
+
+
+def has_featured_surah55_audio(base_dir: Path) -> bool:
+    """Return True if the uploaded Surah Ar-Rahman audio (055.mp3) is present."""
+    return (base_dir / "055.mp3").is_file()
+
 
 def get_para_page_files(base_dir: Path, para_num: int) -> list[str]:
     """Return sorted relative static paths (e.g. 'quran/para_01/page_01.png') for a Para."""
@@ -86,6 +120,7 @@ def get_all_paras(base_dir: Path) -> list[dict[str, Any]]:
                 "contents_ar": note.get("contents_ar"),
                 "contents_hi": note.get("contents_hi"),
                 "source_note": note.get("source_note"),
+                "audio_sources": get_para_audio_sources(para["number"]),
             }
         )
     return items

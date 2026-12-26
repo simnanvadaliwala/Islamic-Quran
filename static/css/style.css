@@ -660,6 +660,61 @@ html[lang="hi"] .hero-title {
   border-radius: 9px;
 }
 
+/* Quran Audio Player (30 Paras + Featured Surah Ar-Rahman) */
+.quran-audio-bar {
+  position: sticky;
+  top: 76px;
+  z-index: 20;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-top: 3px solid #0b6b4f;
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1.1rem;
+  box-shadow: var(--shadow-md);
+}
+
+.featured-audio-card {
+  background: linear-gradient(135deg, #064e3b 0%, #0b6b4f 60%, #10b981 100%);
+  border-radius: var(--radius-lg);
+  padding: 1.4rem 1.6rem;
+  box-shadow: var(--shadow-md);
+}
+
+.audio-play-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  background: linear-gradient(135deg, #0b6b4f, #10b981);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(11, 107, 79, 0.28);
+  flex-shrink: 0;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.audio-play-btn-lg {
+  width: 56px;
+  height: 56px;
+  background: #ffffff;
+  color: #0b6b4f;
+}
+
+.audio-play-btn:hover {
+  transform: scale(1.06);
+}
+
+.audio-seek-range {
+  accent-color: #ffffff;
+  cursor: pointer;
+}
+
+.audio-seek-dark {
+  accent-color: #0b6b4f;
+}
+
 /* Zone-Wise Prayer Times Styles */
 .zone-pill {
   background-color: var(--bg-surface);
@@ -766,6 +821,10 @@ html[dir="rtl"] .bi-arrow-left::before {
 }
 
 @media (max-width: 767.98px) {
+  .quran-audio-bar {
+    position: static;
+  }
+
   .hero-section {
     padding-block: 3rem 2.75rem;
   }

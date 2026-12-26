@@ -93,7 +93,10 @@ PRAYER_META: list[dict[str, str]] = [
     {"key": "Isha", "ar": "العشاء", "en": "Isha", "hi": "इशा", "icon": "bi-moon-stars"},
 ]
 
-_KNOWN_TIMEZONES = set(available_timezones())
+try:
+    _KNOWN_TIMEZONES = set(available_timezones())
+except Exception:
+    _KNOWN_TIMEZONES = set(COMMON_TIMEZONES)
 _CACHE: dict[tuple, tuple[float, dict[str, Any]]] = {}
 
 
