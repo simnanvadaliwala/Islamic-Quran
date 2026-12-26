@@ -5,57 +5,29 @@
 {% block content %}
 <section class="page-header geometric-bg">
   <div class="container">
-    <div class="mx-auto text-center" style="max-width: 720px;">
+    <div class="mx-auto text-center" style="max-width: 740px;">
       <span class="eyebrow-badge mb-3">
         <i class="bi bi-book-half" aria-hidden="true"></i>
         <span>{{ t('nav.quran') }} · 01–30</span>
       </span>
       <h1 class="fw-bold mb-3">{{ t('quran.title') }}</h1>
       <p class="text-secondary-custom lead mb-3">{{ t('quran.subtitle') }}</p>
-      <div class="d-inline-flex align-items-center gap-2 phase-strip">
-        <i class="bi bi-book-fill" aria-hidden="true"></i>
-        <span>{{ available_count }} / 30 {{ t('quran.available_summary') }}</span>
+      <div class="d-flex justify-content-center flex-wrap gap-2">
+        <div class="d-inline-flex align-items-center gap-2 phase-strip">
+          <i class="bi bi-book-fill" aria-hidden="true"></i>
+          <span>{{ available_count }} / 30 {{ t('quran.available_summary') }}</span>
+        </div>
+        <div class="d-inline-flex align-items-center gap-2 phase-strip">
+          <i class="bi bi-headphones" aria-hidden="true"></i>
+          <span>{{ t('quran.voice_badge') }}</span>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="py-5">
+<section class="py-5 pb-5 mb-5">
   <div class="container">
-    <!-- Featured Surah Ar-Rahman Audio Card (uses uploaded 055.mp3) -->
-    {% if has_surah55 %}
-    <div class="featured-audio-card mb-4">
-      <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
-        <div class="d-flex align-items-center gap-3">
-          <button
-            type="button"
-            id="featuredPlayBtn"
-            class="audio-play-btn audio-play-btn-lg"
-            aria-label="{{ t('quran.play') }}"
-          >
-            <i class="bi bi-play-fill fs-3" id="featuredPlayIcon" aria-hidden="true"></i>
-          </button>
-          <div>
-            <span class="badge rounded-pill mb-1" style="background-color: rgba(255,255,255,0.2); color: #ffffff;">
-              {{ t('quran.featured_badge') }}
-            </span>
-            <h2 class="h5 fw-bold text-white mb-0">
-              {{ t('quran.featured_ar_rahman') }}
-              <span class="arabic-text ms-2" lang="ar">سُورَةُ الرَّحْمَٰنِ</span>
-            </h2>
-            <p class="small text-white-50 mb-0">{{ t('quran.featured_desc') }}</p>
-          </div>
-        </div>
-        <div class="d-flex align-items-center gap-2 text-white small flex-shrink-0" dir="ltr">
-          <span id="featuredTimeNow">00:00</span>
-          <input type="range" id="featuredSeek" class="audio-seek-range" min="0" max="100" value="0" style="width: 150px;" aria-label="Seek Surah Ar-Rahman" />
-          <span id="featuredTimeTotal">--:--</span>
-        </div>
-      </div>
-      <audio id="featuredAudioEl" preload="metadata" src="{{ url_for('quran.serve_featured_audio') }}"></audio>
-    </div>
-    {% endif %}
-
     <!-- Quick Filter -->
     <div class="row justify-content-center mb-4">
       <div class="col-md-7 col-lg-5">
@@ -74,55 +46,75 @@
       </div>
     </div>
 
-    <!-- 30 Paras Grid (01 to 30 Ascending Order) -->
+    <!-- 30 Paras Grid (01 to 30 Ascending Order) with Direct Read + Listen Buttons -->
     <div class="row g-3" id="paraGrid">
       {% for para in paras %}
       <div
         class="col-sm-6 col-md-4 col-lg-3 para-grid-item"
         data-search="{{ para.code }} {{ para.number }} {{ para.name_en|lower }} {{ para.name_ar }} {{ para.name_hi }}"
       >
-        <a
-          href="{{ url_for('quran.view_para', para_num=para.number) }}"
-          class="para-card text-decoration-none d-flex flex-column h-100 {% if para.available %}para-card-available{% else %}para-card-upcoming{% endif %}"
-          aria-label="{{ t('quran.para_label') }} {{ para.code }} – {{ para.name_en }}"
-        >
-          <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-            <span class="para-number-badge">{{ para.code }}</span>
-            {% if para.available %}
-            <span class="badge rounded-pill px-2 py-1 para-status-available">
-              <i class="bi bi-book-fill me-1" aria-hidden="true"></i>{{ t('quran.ready_badge') }}
-            </span>
-            {% else %}
-            <span class="badge rounded-pill px-2 py-1 para-status-upcoming">
-              {{ t('quran.soon_badge') }}
-            </span>
+        <article class="para-card d-flex flex-column h-100 {% if para.available %}para-card-available{% else %}para-card-upcoming{% endif %}">
+          <a
+            href="{{ url_for('quran.view_para', para_num=para.number) }}"
+            class="text-decoration-none d-flex flex-column flex-grow-1"
+            aria-label="{{ t('quran.para_label') }} {{ para.code }} – {{ para.name_en }}"
+          >
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+              <span class="para-number-badge">{{ para.code }}</span>
+              {% if para.available %}
+              <span class="badge rounded-pill px-2 py-1 para-status-available">
+                <i class="bi bi-book-fill me-1" aria-hidden="true"></i>{{ t('quran.ready_badge') }}
+              </span>
+              {% else %}
+              <span class="badge rounded-pill px-2 py-1 para-status-upcoming">
+                {{ t('quran.soon_badge') }}
+              </span>
+              {% endif %}
+            </div>
+
+            <div class="arabic-text fs-4 text-emerald text-end my-1" lang="ar">{{ para.name_ar }}</div>
+            <h2 class="h6 fw-bold mb-1" style="color: var(--text-primary);">
+              {{ t('quran.para_label') }} {{ para.code }} · {{ para.name_en }}
+            </h2>
+            <p class="small text-muted-custom mb-0">
+              {% if current_lang == 'hi' %}
+                {{ para.name_hi }}
+              {% elif para.available and para.page_count %}
+                {{ para.page_count }} {{ t('quran.pages_label') }}
+              {% else %}
+                {{ para.name_hi }}
+              {% endif %}
+            </p>
+          </a>
+
+          <!-- Action Row: Read Para + Instant Listen (Mishary Alafasy Voice) -->
+          <div class="mt-3 pt-2 border-top d-flex align-items-center justify-content-between gap-2" style="border-color: var(--border-subtle) !important;">
+            <a
+              href="{{ url_for('quran.view_para', para_num=para.number) }}"
+              class="btn btn-sm btn-outline-emerald flex-grow-1 d-inline-flex align-items-center justify-content-center gap-1"
+            >
+              <i class="bi bi-book" aria-hidden="true"></i>
+              <span>{{ t('quran.read_btn') }}</span>
+            </a>
+
+            {% if para.audio_sources %}
+            <button
+              type="button"
+              class="btn btn-sm btn-emerald flex-grow-1 d-inline-flex align-items-center justify-content-center gap-1 para-listen-btn"
+              data-para-num="{{ para.number }}"
+              data-para-code="{{ para.code }}"
+              data-para-title="{{ t('quran.para_label') }} {{ para.code }} – {{ para.name_en }}"
+              data-para-url="{{ url_for('quran.view_para', para_num=para.number) }}"
+              data-audio-url="{{ para.audio_sources[0].url }}"
+              data-backup-url="{{ para.audio_sources[1].url if para.audio_sources|length > 1 else '' }}"
+              aria-label="{{ t('quran.listen_para') }} {{ para.code }}"
+            >
+              <i class="bi bi-play-fill listen-icon" aria-hidden="true"></i>
+              <span class="listen-label">{{ t('quran.listen_btn') }}</span>
+            </button>
             {% endif %}
           </div>
-
-          <div class="arabic-text fs-4 text-emerald text-end my-1" lang="ar">{{ para.name_ar }}</div>
-          <h2 class="h6 fw-bold mb-1" style="color: var(--text-primary);">
-            {{ t('quran.para_label') }} {{ para.code }} · {{ para.name_en }}
-          </h2>
-          <p class="small text-muted-custom mb-0 mt-auto">
-            {% if current_lang == 'hi' %}
-              {{ para.name_hi }}
-            {% elif para.available and para.page_count %}
-              {{ para.page_count }} {{ t('quran.pages_label') }}
-            {% else %}
-              {{ para.name_hi }}
-            {% endif %}
-          </p>
-
-          {% if para.available %}
-          <div class="mt-3 pt-2 border-top d-flex align-items-center justify-content-between small fw-semibold text-emerald" style="border-color: var(--border-subtle) !important;">
-            <span class="d-inline-flex align-items-center gap-1">
-              <i class="bi bi-play-circle-fill" aria-hidden="true"></i>
-              <span>{{ t('quran.read_and_listen') }}</span>
-            </span>
-            <i class="bi bi-arrow-right" aria-hidden="true"></i>
-          </div>
-          {% endif %}
-        </a>
+        </article>
       </div>
       {% endfor %}
     </div>
@@ -133,58 +125,190 @@
     </div>
   </div>
 </section>
+
+<!-- Sticky Bottom Mini Audio Player for Listening to Any Para (01–30) -->
+<div id="quranMiniPlayer" class="quran-mini-player d-none" role="region" aria-label="Quran Audio Player">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row align-items-md-center gap-2 gap-md-3">
+      <div class="d-flex align-items-center gap-2 flex-shrink-0">
+        <button type="button" id="miniBackBtn" class="btn btn-sm btn-outline-emerald" aria-label="Rewind 15 seconds">
+          <i class="bi bi-skip-backward-fill" aria-hidden="true"></i>
+        </button>
+        <button type="button" id="miniPlayPauseBtn" class="audio-play-btn" aria-label="{{ t('quran.play') }} / {{ t('quran.pause') }}">
+          <i class="bi bi-play-fill fs-4" id="miniPlayIcon" aria-hidden="true"></i>
+        </button>
+        <button type="button" id="miniFwdBtn" class="btn btn-sm btn-outline-emerald" aria-label="Forward 15 seconds">
+          <i class="bi bi-skip-forward-fill" aria-hidden="true"></i>
+        </button>
+        <div class="ms-1">
+          <div class="small fw-bold" id="miniTitle" style="color: var(--text-primary);">—</div>
+          <div class="small text-muted-custom" id="miniStatus">Sheikh Mishary Rashid Alafasy</div>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-2 flex-grow-1" dir="ltr">
+        <span class="small text-muted-custom" id="miniTimeNow">00:00</span>
+        <input type="range" id="miniSeek" class="audio-seek-range audio-seek-dark flex-grow-1" min="0" max="100" value="0" aria-label="Audio progress" />
+        <span class="small text-muted-custom" id="miniTimeTotal">--:--</span>
+      </div>
+
+      <div class="d-flex align-items-center gap-2 flex-shrink-0">
+        <a id="miniReadLink" href="{{ url_for('quran.index') }}" class="btn btn-sm btn-outline-emerald">
+          <i class="bi bi-book" aria-hidden="true"></i> {{ t('quran.read_btn') }}
+        </a>
+        <button type="button" id="miniCloseBtn" class="btn btn-sm btn-link text-muted-custom p-1" aria-label="Close player">
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+  <audio id="miniAudioEl" preload="none"></audio>
+</div>
 {% endblock %}
 
 {% block extra_scripts %}
 <script>
   (function () {
+    // Live Para search/filter
     const input = document.getElementById("paraSearchInput");
     const items = Array.from(document.querySelectorAll(".para-grid-item"));
     const empty = document.getElementById("paraNoResults");
-    if (!input) return;
-
-    input.addEventListener("input", function () {
-      const q = input.value.trim().toLowerCase();
-      let visible = 0;
-      items.forEach(function (el) {
-        const hay = (el.getAttribute("data-search") || "").toLowerCase();
-        const match = !q || hay.includes(q);
-        el.classList.toggle("d-none", !match);
-        if (match) visible += 1;
+    if (input) {
+      input.addEventListener("input", function () {
+        const q = input.value.trim().toLowerCase();
+        let visible = 0;
+        items.forEach(function (el) {
+          const hay = (el.getAttribute("data-search") || "").toLowerCase();
+          const match = !q || hay.includes(q);
+          el.classList.toggle("d-none", !match);
+          if (match) visible += 1;
+        });
+        if (empty) empty.classList.toggle("d-none", visible !== 0);
       });
-      if (empty) empty.classList.toggle("d-none", visible !== 0);
-    });
-  })();
+    }
 
-  (function () {
-    const audio = document.getElementById("featuredAudioEl");
-    const btn = document.getElementById("featuredPlayBtn");
-    const icon = document.getElementById("featuredPlayIcon");
-    const seek = document.getElementById("featuredSeek");
-    const nowEl = document.getElementById("featuredTimeNow");
-    const totalEl = document.getElementById("featuredTimeTotal");
-    if (!audio || !btn) return;
+    // Instant Para 01–30 Listen / Pause Controller (Sheikh Mishary Rashid Alafasy)
+    const buttons = Array.from(document.querySelectorAll(".para-listen-btn"));
+    const player = document.getElementById("quranMiniPlayer");
+    const audio = document.getElementById("miniAudioEl");
+    const playBtn = document.getElementById("miniPlayPauseBtn");
+    const playIcon = document.getElementById("miniPlayIcon");
+    const backBtn = document.getElementById("miniBackBtn");
+    const fwdBtn = document.getElementById("miniFwdBtn");
+    const seek = document.getElementById("miniSeek");
+    const nowEl = document.getElementById("miniTimeNow");
+    const totalEl = document.getElementById("miniTimeTotal");
+    const titleEl = document.getElementById("miniTitle");
+    const statusEl = document.getElementById("miniStatus");
+    const readLink = document.getElementById("miniReadLink");
+    const closeBtn = document.getElementById("miniCloseBtn");
+
+    if (!audio || !player || buttons.length === 0) return;
+
+    const LABEL_LISTEN = "{{ t('quran.listen_btn') }}";
+    const LABEL_PAUSE = "{{ t('quran.pause') }}";
+    const LABEL_LOADING = "{{ t('quran.audio_loading') }}";
+    const LABEL_ERROR = "{{ t('quran.audio_error') }}";
+    const RECITER_NAME = "Sheikh Mishary Rashid Alafasy";
+
+    let activeBtn = null;
+    let triedBackup = false;
 
     function fmt(sec) {
       if (!isFinite(sec) || sec < 0) return "00:00";
-      const m = Math.floor(sec / 60);
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
       const s = Math.floor(sec % 60);
+      if (h > 0) return h + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
       return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
     }
 
-    btn.addEventListener("click", function () {
-      if (audio.paused) { audio.play().catch(function () {}); } else { audio.pause(); }
+    function syncButtons() {
+      buttons.forEach(function (btn) {
+        const icon = btn.querySelector(".listen-icon");
+        const label = btn.querySelector(".listen-label");
+        const isCurrentPlaying = btn === activeBtn && !audio.paused;
+        if (icon) icon.className = isCurrentPlaying ? "bi bi-pause-fill listen-icon" : "bi bi-play-fill listen-icon";
+        if (label) label.textContent = isCurrentPlaying ? LABEL_PAUSE : LABEL_LISTEN;
+        btn.classList.toggle("para-listen-active", btn === activeBtn);
+      });
+      playIcon.className = audio.paused ? "bi bi-play-fill fs-4" : "bi bi-pause-fill fs-4";
+    }
+
+    buttons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (activeBtn === btn) {
+          if (audio.paused) {
+            statusEl.textContent = LABEL_LOADING;
+            audio.play().catch(function () { statusEl.textContent = LABEL_ERROR; });
+          } else {
+            audio.pause();
+          }
+          syncButtons();
+          return;
+        }
+
+        activeBtn = btn;
+        triedBackup = false;
+        player.classList.remove("d-none");
+        titleEl.textContent = btn.dataset.paraTitle || "";
+        readLink.href = btn.dataset.paraUrl || "/quran/";
+        statusEl.textContent = LABEL_LOADING;
+        nowEl.textContent = "00:00";
+        totalEl.textContent = "--:--";
+        seek.value = "0";
+        audio.src = btn.dataset.audioUrl;
+        audio.load();
+        audio.play().catch(function () { statusEl.textContent = LABEL_ERROR; });
+        syncButtons();
+      });
     });
-    audio.addEventListener("play", function () { icon.className = "bi bi-pause-fill fs-3"; });
-    audio.addEventListener("pause", function () { icon.className = "bi bi-play-fill fs-3"; });
+
+    playBtn.addEventListener("click", function () {
+      if (!audio.src) return;
+      if (audio.paused) {
+        statusEl.textContent = LABEL_LOADING;
+        audio.play().catch(function () { statusEl.textContent = LABEL_ERROR; });
+      } else {
+        audio.pause();
+      }
+      syncButtons();
+    });
+
+    audio.addEventListener("playing", function () {
+      statusEl.textContent = RECITER_NAME;
+      syncButtons();
+    });
+    audio.addEventListener("pause", syncButtons);
+    audio.addEventListener("waiting", function () { statusEl.textContent = LABEL_LOADING; });
     audio.addEventListener("loadedmetadata", function () { totalEl.textContent = fmt(audio.duration); });
     audio.addEventListener("timeupdate", function () {
-      if (!audio.duration) return;
       nowEl.textContent = fmt(audio.currentTime);
-      seek.value = String((audio.currentTime / audio.duration) * 100);
+      if (audio.duration) seek.value = String((audio.currentTime / audio.duration) * 100);
     });
+    audio.addEventListener("error", function () {
+      const backup = activeBtn && activeBtn.dataset.backupUrl;
+      if (!triedBackup && backup) {
+        triedBackup = true;
+        audio.src = backup;
+        audio.load();
+        audio.play().catch(function () { statusEl.textContent = LABEL_ERROR; });
+      } else {
+        statusEl.textContent = LABEL_ERROR;
+        syncButtons();
+      }
+    });
+
     seek.addEventListener("input", function () {
       if (audio.duration) audio.currentTime = (parseFloat(seek.value) / 100) * audio.duration;
+    });
+    backBtn.addEventListener("click", function () { audio.currentTime = Math.max(0, audio.currentTime - 15); });
+    fwdBtn.addEventListener("click", function () { audio.currentTime = Math.min(audio.duration || audio.currentTime + 15, audio.currentTime + 15); });
+    closeBtn.addEventListener("click", function () {
+      audio.pause();
+      activeBtn = null;
+      player.classList.add("d-none");
+      syncButtons();
     });
   })();
 </script>

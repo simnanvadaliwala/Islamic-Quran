@@ -715,6 +715,24 @@ html[lang="hi"] .hero-title {
   accent-color: #0b6b4f;
 }
 
+.quran-mini-player {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1040;
+  background-color: var(--bg-surface);
+  border-top: 2px solid #0b6b4f;
+  padding-block: 0.75rem;
+  box-shadow: 0 -8px 28px rgba(6, 78, 59, 0.14);
+}
+
+.para-listen-active {
+  background-color: #064e3b !important;
+  border-color: #064e3b !important;
+  color: #ffffff !important;
+}
+
 /* Zone-Wise Prayer Times Styles */
 .zone-pill {
   background-color: var(--bg-surface);
