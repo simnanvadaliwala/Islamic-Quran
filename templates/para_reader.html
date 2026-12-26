@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('quran.para_label') }} {{ para.code }} – {{ para.name_en }} | {{ t('site.title') }}{% endblock %}
+
+{% block content %}
+<section class="page-header geometric-bg py-4">
+  <div class="container">
+    <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
+      <div>
+        <a href="{{ url_for('quran.index') }}" class="small fw-semibold text-emerald text-decoration-none d-inline-flex align-items-center gap-1 mb-2">
+          <i class="bi bi-arrow-left" aria-hidden="true"></i>
+          <span>{{ t('quran.back_to_list') }}</span>
+        </a>
+        <div class="d-flex align-items-center flex-wrap gap-3">
+          <span class="para-number-badge para-number-badge-lg">{{ para.code }}</span>
+          <div>
+            <h1 class="h3 fw-bold mb-1">
+              {{ t('quran.para_label') }} {{ para.code }} — {{ para.name_en }}
+              <span class="arabic-text text-emerald ms-2" lang="ar">{{ para.name_ar }}</span>
+            </h1>
+            <p class="small text-secondary-custom mb-0">
+              {% if para.available %}
+                {% if current_lang == 'ar' and para.contents_ar %}
+                  {{ para.contents_ar }}
+                {% elif current_lang == 'hi' and para.contents_hi %}
+                  {{ para.contents_hi }}
+                {% elif para.contents_en %}
+                  {{ para.contents_en }}
+                {% endif %}
+                {% if para.pages %} · {{ para.pages }} {{ t('quran.pages_label') }}{% endif %}
+                {% if para.size_mb %} · {{ para.size_mb }} MB{% endif %}
+              {% else %}
+                {{ para.name_hi }}
+              {% endif %}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {% if para.available %}
+      <div class="d-flex flex-wrap gap-2">
+        <a
+          href="{{ url_for('quran.serve_para_pdf', para_num=para.number) }}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-outline-emerald d-inline-flex align-items-center gap-2"
+        >
+          <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+          <span>{{ t('quran.open_new_tab') }}</span>
+        </a>
+        <a
+          href="{{ url_for('quran.serve_para_pdf', para_num=para.number) }}"
+          download="{{ para.filename }}"
+          class="btn btn-emerald d-inline-flex align-items-center gap-2"
+        >
+          <i class="bi bi-download" aria-hidden="true"></i>
+          <span>{{ t('quran.download_pdf') }}</span>
+        </a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="py-4">
+  <div class="container">
+    {% if para.available %}
+      <div class="pdf-viewer-shell shadow-sm mb-4">
+        <iframe
+          src="{{ url_for('quran.serve_para_pdf', para_num=para.number) }}#view=FitH"
+          title="{{ t('quran.para_label') }} {{ para.code }} PDF"
+          class="pdf-viewer-frame"
+          loading="lazy"
+        ></iframe>
+        <div class="p-3 text-center small text-secondary-custom border-top" style="border-color: var(--border-subtle) !important;">
+          {{ t('quran.pdf_fallback_prefix') }}
+          <a href="{{ url_for('quran.serve_para_pdf', para_num=para.number) }}" target="_blank" rel="noopener noreferrer" class="fw-semibold text-emerald">
+            {{ t('quran.open_new_tab') }}
+          </a>
+        </div>
+      </div>
+    {% else %}
+      <div class="portal-card text-center py-5 mx-auto mb-4" style="max-width: 620px;">
+        <span class="icon-box mx-auto" aria-hidden="true">
+          <i class="bi bi-file-earmark-arrow-up"></i>
+        </span>
+        <h2 class="h4 fw-bold mb-2">{{ t('quran.para_label') }} {{ para.code }} — {{ t('quran.not_uploaded_title') }}</h2>
+        <p class="text-secondary-custom mb-3">{{ t('quran.not_uploaded_desc') }}</p>
+        <p class="small text-muted-custom mb-4">
+          <code>{{ para.filename }}</code>
+        </p>
+        <a href="{{ url_for('quran.index') }}" class="btn btn-emerald">
+          {{ t('quran.back_to_list') }}
+        </a>
+      </div>
+    {% endif %}
+
+    <!-- Previous / Next Para Navigation -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+      {% if prev_para %}
+      <a href="{{ url_for('quran.view_para', para_num=prev_para) }}" class="btn btn-outline-emerald d-inline-flex align-items-center gap-2">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        <span>{{ t('quran.prev_para') }} ({{ '%02d'|format(prev_para) }})</span>
+      </a>
+      {% else %}
+      <span></span>
+      {% endif %}
+
+      <a href="{{ url_for('quran.index') }}" class="btn btn-link text-emerald fw-semibold text-decoration-none">
+        {{ t('quran.all_paras') }} (01–30)
+      </a>
+
+      {% if next_para %}
+      <a href="{{ url_for('quran.view_para', para_num=next_para) }}" class="btn btn-outline-emerald d-inline-flex align-items-center gap-2">
+        <span>{{ t('quran.next_para') }} ({{ '%02d'|format(next_para) }})</span>
+        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+      </a>
+      {% else %}
+      <span></span>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

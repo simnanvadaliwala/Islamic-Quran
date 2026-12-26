@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" fill="none">
+  <g stroke="#0B6B4F" stroke-width="0.9" stroke-opacity="0.14">
+    <!-- Subtle 8-pointed Rub el Hizb Islamic geometric star motif -->
+    <rect x="26" y="26" width="44" height="44" />
+    <rect x="26" y="26" width="44" height="44" transform="rotate(45 48 48)" />
+    <circle cx="48" cy="48" r="10" />
+    <path d="M48 0V17M48 79V96M0 48H17M79 48H96" />
+    <path d="M0 0L17 17M79 79L96 96M96 0L79 17M17 79L0 96" />
+  </g>
+</svg>

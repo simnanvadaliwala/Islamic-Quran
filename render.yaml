@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: quran-hadith-portal
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: FLASK_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
+      - key: DEFAULT_LANG
+        value: en
+      - key: DEFAULT_THEME
+        value: light
+      - key: CONTACT_NAME
+        value: Simnan I. Vadaliwala
+      - key: CONTACT_PHONE_DISPLAY
+        value: "8511743200"
+      - key: CONTACT_WHATSAPP_NUMBER
+        value: "918511743200"

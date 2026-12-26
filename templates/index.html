@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section geometric-bg">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="eyebrow-badge mb-3">
+          <i class="bi bi-stars" aria-hidden="true"></i>
+          <span>{{ t('hero.eyebrow') }}</span>
+        </span>
+        <h1 class="hero-title mb-3">{{ t('hero.heading') }}</h1>
+        <p class="hero-desc mb-4">{{ t('hero.description') }}</p>
+
+        <div class="d-flex flex-wrap gap-3 mb-4">
+          <a href="{{ url_for('quran.index') }}" class="btn btn-emerald d-inline-flex align-items-center gap-2">
+            <i class="bi bi-book" aria-hidden="true"></i>
+            <span>{{ t('hero.cta_quran') }}</span>
+          </a>
+          <a href="#hadith-collections" class="btn btn-outline-emerald d-inline-flex align-items-center gap-2">
+            <i class="bi bi-collection" aria-hidden="true"></i>
+            <span>{{ t('hero.cta_hadith') }}</span>
+          </a>
+          <a href="{{ url_for('main.about') }}" class="btn btn-link text-emerald fw-semibold text-decoration-none d-inline-flex align-items-center gap-1 px-2">
+            <span>{{ t('hero.cta_about') }}</span>
+            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          </a>
+        </div>
+
+        <div class="phase-strip d-inline-flex align-items-center gap-2">
+          <i class="bi bi-check-circle-fill flex-shrink-0" aria-hidden="true"></i>
+          <span>{{ t('status.phase_banner') }}</span>
+        </div>
+      </div>
+
+      <!-- Verified Verse Showcase Card (Surah Ash-Sharh 94:5-6) -->
+      <div class="col-lg-6">
+        <article class="ayah-showcase" aria-label="{{ t('featured_ayah.label') }}">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span class="badge rounded-pill px-3 py-2 fw-semibold" style="background-color: var(--emerald-100); color: var(--emerald-700);">
+              {{ t('featured_ayah.label') }}
+            </span>
+            <span class="small fw-semibold text-muted-custom">{{ t('featured_ayah.reference') }}</span>
+          </div>
+
+          <div class="ayah-ornament-divider" aria-hidden="true">
+            <i class="bi bi-diamond-fill small"></i>
+          </div>
+
+          <p class="ayah-arabic-display arabic-text" lang="ar">
+            فَإِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرًا ۝ إِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرًا
+          </p>
+
+          <div class="ayah-ornament-divider" aria-hidden="true">
+            <i class="bi bi-diamond-fill small"></i>
+          </div>
+
+          <div class="ayah-translation-block" lang="en" dir="ltr">
+            <p>“For indeed, with hardship [will be] ease. Indeed, with hardship [will be] ease.”</p>
+            <span class="ayah-translation-source">{{ t('featured_ayah.source_en') }}</span>
+          </div>
+
+          <div class="ayah-translation-block mb-0" lang="hi" dir="ltr">
+            <p>“तो (हाँ) पस बेशक दुशवारी के साथ ही आसानी है। बेशक दुशवारी के साथ ही आसानी है।”</p>
+            <span class="ayah-translation-source">{{ t('featured_ayah.source_hi') }}</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Key Metrics Strip -->
+<section class="py-4">
+  <div class="container">
+    <div class="row g-3">
+      <div class="col-6 col-lg-3">
+        <div class="stat-card">
+          <div class="stat-value">{{ t('stats.surahs') }}</div>
+          <div class="stat-label">{{ t('stats.surahs_label') }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card">
+          <div class="stat-value">{{ t('stats.ayahs') }}</div>
+          <div class="stat-label">{{ t('stats.ayahs_label') }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card">
+          <div class="stat-value">{{ t('stats.collections') }}</div>
+          <div class="stat-label">{{ t('stats.collections_label') }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card">
+          <div class="stat-value">{{ t('stats.languages') }}</div>
+          <div class="stat-label">{{ t('stats.languages_label') }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Core Modules -->
+<section id="explore-modules" class="py-5">
+  <div class="container">
+    <div class="text-center mx-auto mb-5" style="max-width: 650px;">
+      <h2 class="fw-bold mb-2">{{ t('sections.explore_title') }}</h2>
+      <p class="text-secondary-custom mb-0">{{ t('sections.explore_subtitle') }}</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-4">
+        <a href="{{ url_for('quran.index') }}" class="portal-card d-flex flex-column text-decoration-none">
+          <span class="icon-box" aria-hidden="true"><i class="bi bi-book-half"></i></span>
+          <h3 class="h5 fw-bold mb-2" style="color: var(--text-primary);">{{ t('sections.quran_card_title') }}</h3>
+          <p class="text-secondary-custom small flex-grow-1">{{ t('sections.quran_card_desc') }}</p>
+          <span class="small fw-semibold text-emerald d-inline-flex align-items-center gap-1 mt-2">
+            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+            <span>{{ t('sections.phase_live') }} · 01–30 Paras</span>
+          </span>
+        </a>
+      </div>
+
+      <div class="col-md-4">
+        <div class="portal-card d-flex flex-column">
+          <span class="icon-box" aria-hidden="true"><i class="bi bi-journal-bookmark"></i></span>
+          <h3 class="h5 fw-bold mb-2">{{ t('sections.hadith_card_title') }}</h3>
+          <p class="text-secondary-custom small flex-grow-1">{{ t('sections.hadith_card_desc') }}</p>
+          <span class="small fw-semibold text-emerald d-inline-flex align-items-center gap-1 mt-2">
+            <i class="bi bi-clock-history" aria-hidden="true"></i>
+            <span>{{ t('sections.phase_next') }} · Phase 5</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="portal-card d-flex flex-column">
+          <span class="icon-box" aria-hidden="true"><i class="bi bi-search"></i></span>
+          <h3 class="h5 fw-bold mb-2">{{ t('sections.search_card_title') }}</h3>
+          <p class="text-secondary-custom small flex-grow-1">{{ t('sections.search_card_desc') }}</p>
+          <span class="small fw-semibold text-emerald d-inline-flex align-items-center gap-1 mt-2">
+            <i class="bi bi-clock-history" aria-hidden="true"></i>
+            <span>{{ t('sections.phase_next') }} · Phase 5</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Six Canonical Hadith Collections -->
+<section id="hadith-collections" class="surface-alt py-5">
+  <div class="container">
+    <div class="text-center mx-auto mb-5" style="max-width: 650px;">
+      <h2 class="fw-bold mb-2">{{ t('sections.collections_title') }}</h2>
+      <p class="text-secondary-custom mb-0">{{ t('sections.collections_subtitle') }}</p>
+    </div>
+
+    <div class="row g-3">
+      {% set hadith_list = [
+        ('01', 'collections.bukhari', 'collections.bukhari_desc', 'صحيح البخاري'),
+        ('02', 'collections.muslim', 'collections.muslim_desc', 'صحيح مسلم'),
+        ('03', 'collections.abudawud', 'collections.abudawud_desc', 'سنن أبي داود'),
+        ('04', 'collections.tirmidhi', 'collections.tirmidhi_desc', 'جامع الترمذي'),
+        ('05', 'collections.nasai', 'collections.nasai_desc', 'سنن النسائي'),
+        ('06', 'collections.ibnmajah', 'collections.ibnmajah_desc', 'سنن ابن ماجه')
+      ] %}
+      {% for num, title_key, desc_key, ar_name in hadith_list %}
+      <div class="col-md-6 col-lg-4">
+        <div class="collection-card">
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="collection-index">{{ num }}</span>
+            <span class="arabic-text fs-5 text-emerald" lang="ar">{{ ar_name }}</span>
+          </div>
+          <h3 class="h6 fw-bold mb-0 mt-1">{{ t(title_key) }}</h3>
+          <p class="text-secondary-custom small mb-0">{{ t(desc_key) }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Integrity & Quality Principles -->
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mx-auto mb-5" style="max-width: 620px;">
+      <h2 class="fw-bold mb-2">{{ t('sections.principles_title') }}</h2>
+    </div>
+
+    <div class="row g-4">
+      {% set principles = [
+        ('bi-shield-check', 'sections.principle_1_title', 'sections.principle_1_desc'),
+        ('bi-patch-check', 'sections.principle_2_title', 'sections.principle_2_desc'),
+        ('bi-translate', 'sections.principle_3_title', 'sections.principle_3_desc'),
+        ('bi-brightness-high', 'sections.principle_4_title', 'sections.principle_4_desc')
+      ] %}
+      {% for icon, title_key, desc_key in principles %}
+      <div class="col-md-6 col-lg-3">
+        <div class="portal-card">
+          <span class="icon-box" aria-hidden="true"><i class="bi {{ icon }}"></i></span>
+          <h3 class="h6 fw-bold mb-2">{{ t(title_key) }}</h3>
+          <p class="text-secondary-custom small mb-0">{{ t(desc_key) }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
