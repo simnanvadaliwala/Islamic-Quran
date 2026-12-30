@@ -128,26 +128,29 @@ def _format_12h(hhmm: str) -> str:
 
 
 def compute_next_prayer(prayers: list[dict[str, str]], tz_name: str) -> dict[str, Any] | None:
-    """Compute the upcoming obligatory Salah (Fajr, Dhuhr, Asr, Maghrib, Isha) server-side."""
+    """Compute the upcoming obligatory Salah and remaining time (Next Prayer - Current Time)."""
     try:
         now = datetime.now(ZoneInfo(tz_name))
     except Exception:
         now = datetime.utcnow()
     now_sec = now.hour * 3600 + now.minute * 60 + now.second
 
+    salah_items = [p for p in prayers if p.get("key") != "Sunrise" and ":" in p.get("time_24", "")]
     best: dict[str, Any] | None = None
     best_diff = 10**9
-    for item in prayers:
-        if item.get("key") == "Sunrise":
-            continue
-        t24 = item.get("time_24", "")
-        if ":" not in t24:
-            continue
+    current_prayer: dict[str, str] | None = None
+    last_passed_sec = -1
+
+    for item in salah_items:
         try:
-            hh, mm = [int(p) for p in t24.split(":")[:2]]
+            hh, mm = [int(p) for p in item["time_24"].split(":")[:2]]
         except ValueError:
             continue
-        diff = (hh * 3600 + mm * 60) - now_sec
+        p_sec = hh * 3600 + mm * 60
+        if p_sec <= now_sec and p_sec > last_passed_sec:
+            last_passed_sec = p_sec
+            current_prayer = item
+        diff = p_sec - now_sec
         if diff <= 0:
             diff += 86400
         if diff < best_diff:
@@ -158,7 +161,16 @@ def compute_next_prayer(prayers: list[dict[str, str]], tz_name: str) -> dict[str
             best = {
                 **item,
                 "countdown": f"{hrs:02d}h {mins:02d}m {secs:02d}s",
+                "remaining_text": f"{hrs:02d}h {mins:02d}m {secs:02d}s",
             }
+
+    if best is not None:
+        if current_prayer is None and salah_items:
+            current_prayer = salah_items[-1]  # Before Fajr -> Isha period
+        best["current_key"] = current_prayer["key"] if current_prayer else ""
+        best["current_en"] = current_prayer["en"] if current_prayer else ""
+        best["current_ar"] = current_prayer["ar"] if current_prayer else ""
+        best["current_hi"] = current_prayer["hi"] if current_prayer else ""
     return best
 
 

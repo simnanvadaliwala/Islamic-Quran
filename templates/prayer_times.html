@@ -90,14 +90,24 @@
     </div>
 
     {% if result.ok %}
-      <!-- Live Zone Clock & Next Prayer Highlight (Immediately Visible!) -->
+      <!-- Live Remaining Time & Next Prayer Highlight (No Current Time shown!) -->
       <div class="prayer-hero-banner prayer-hero-compact mb-3" id="prayerBanner" data-timezone="{{ result.timezone }}">
         <div class="row align-items-center g-2">
           <div class="col-md-6">
-            <div class="small text-white-50 fw-semibold">
+            <div class="small text-white-50 fw-semibold mb-1">
               <i class="bi bi-geo-alt-fill me-1" aria-hidden="true"></i>{{ result.location_label }} · {{ result.timezone }}
             </div>
-            <div class="h2 fw-bold text-white mb-0" id="liveZoneClock" dir="ltr">--:--:--</div>
+            <div class="small text-white-50 fw-semibold text-uppercase" id="currentPrayerLabel">
+              {% if result.next_prayer and result.next_prayer.current_en %}
+                {{ t('prayer.remaining_for') }}
+                {% if current_lang == 'ar' %}{{ result.next_prayer.current_ar }}{% elif current_lang == 'hi' %}{{ result.next_prayer.current_hi }}{% else %}{{ result.next_prayer.current_en }}{% endif %}
+              {% else %}
+                {{ t('prayer.remaining_label') }}
+              {% endif %}
+            </div>
+            <div class="h2 fw-bold text-white mb-0" id="nextPrayerCountdown" dir="ltr">
+              {{ result.next_prayer.countdown if result.next_prayer else '--h --m --s' }}
+            </div>
             <div class="small text-white">{{ result.gregorian_readable }} · <span class="fw-semibold">{{ result.hijri_date }}</span></div>
           </div>
 
@@ -113,9 +123,7 @@
                 —
               {% endif %}
             </div>
-            <div class="fs-5 text-white fw-semibold" id="nextPrayerCountdown" dir="ltr">
-              {{ result.next_prayer.countdown if result.next_prayer else '--h --m --s' }}
-            </div>
+            <div class="small text-white-50">{{ t('prayer.remaining_formula') }}</div>
           </div>
         </div>
       </div>
@@ -221,12 +229,13 @@
 
     const tz = banner.dataset.timezone || "UTC";
     const nextBadgeText = "{{ t('prayer.next_badge') }}";
-    const clockEl = document.getElementById("liveZoneClock");
+    const remainingForText = "{{ t('prayer.remaining_for') }}";
+    const currentLabelEl = document.getElementById("currentPrayerLabel");
     const nextNameEl = document.getElementById("nextPrayerName");
     const countdownEl = document.getElementById("nextPrayerCountdown");
     const cards = Array.from(document.querySelectorAll(".prayer-card"));
 
-    function getZoneNowParts(timeZone) {
+    function getZoneNowSec(timeZone) {
       try {
         const fmt = new Intl.DateTimeFormat("en-GB", {
           timeZone: timeZone,
@@ -238,20 +247,11 @@
         const parts = fmt.formatToParts(new Date());
         const map = {};
         parts.forEach(function (p) { map[p.type] = p.value; });
-        const h = parseInt(map.hour, 10) % 24;
-        const m = parseInt(map.minute, 10);
-        const s = parseInt(map.second, 10);
-        return { h, m, s, totalSec: h * 3600 + m * 60 + s };
+        return (parseInt(map.hour, 10) % 24) * 3600 + parseInt(map.minute, 10) * 60 + parseInt(map.second, 10);
       } catch (_) {
         const d = new Date();
-        return { h: d.getHours(), m: d.getMinutes(), s: d.getSeconds(), totalSec: d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds() };
+        return d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds();
       }
-    }
-
-    function format12Clock(h, m, s) {
-      const suffix = h >= 12 ? "PM" : "AM";
-      const h12 = h % 12 || 12;
-      return String(h12).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0") + " " + suffix;
     }
 
     function formatCountdown(diffSec) {
@@ -262,11 +262,12 @@
     }
 
     function tick() {
-      const now = getZoneNowParts(tz);
-      if (clockEl) clockEl.textContent = format12Clock(now.h, now.m, now.s);
-
+      const nowSec = getZoneNowSec(tz);
       let nextCard = null;
       let nextDiff = Infinity;
+      let currentCard = null;
+      let lastPassedSec = -1;
+      const salahCards = [];
 
       cards.forEach(function (card) {
         card.classList.remove("prayer-card-next");
@@ -275,14 +276,24 @@
         if (card.dataset.isSalah !== "true") return;
         const parts = (card.dataset.time24 || "").split(":");
         if (parts.length !== 2) return;
-        const targetSec = parseInt(parts[0], 10) * 3600 + parseInt(parts[1], 10) * 60;
-        let diff = targetSec - now.totalSec;
+        const pSec = parseInt(parts[0], 10) * 3600 + parseInt(parts[1], 10) * 60;
+        salahCards.push(card);
+        if (pSec <= nowSec && pSec > lastPassedSec) {
+          lastPassedSec = pSec;
+          currentCard = card;
+        }
+        let diff = pSec - nowSec;
         if (diff <= 0) diff += 86400;
         if (diff < nextDiff) {
           nextDiff = diff;
           nextCard = card;
         }
       });
+
+      if (!currentCard && salahCards.length) currentCard = salahCards[salahCards.length - 1];
+      if (currentCard && currentLabelEl) {
+        currentLabelEl.textContent = remainingForText + " " + currentCard.dataset.prayerLabel;
+      }
 
       if (nextCard) {
         nextCard.classList.add("prayer-card-next");

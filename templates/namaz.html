@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('namaz.title') }} – {{ t('site.title') }}{% endblock %}
+
+{% block content %}
+<section class="py-3 py-md-4 geometric-bg" style="border-bottom: 1px solid var(--border-subtle);">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2">
+      <div>
+        <h1 class="h3 fw-bold mb-1 d-flex align-items-center gap-2">
+          <i class="bi bi-stars text-emerald" aria-hidden="true"></i>
+          <span>{{ t('namaz.title') }}</span>
+        </h1>
+        <p class="small text-secondary-custom mb-0">{{ t('namaz.subtitle') }}</p>
+      </div>
+      <!-- Tarjuma Language Filter (Hindi / Gujarati / Both) -->
+      <div class="btn-group btn-group-sm flex-shrink-0" role="group" aria-label="Tarjuma language">
+        <button type="button" class="btn btn-emerald tarjuma-toggle-btn" data-mode="both">Both</button>
+        <button type="button" class="btn btn-outline-emerald tarjuma-toggle-btn" data-mode="hi">हिन्दी</button>
+        <button type="button" class="btn btn-outline-emerald tarjuma-toggle-btn" data-mode="gu">ગુજરાતી</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-4">
+  <div class="container">
+    <!-- 1. 5 Times Namaz Rakat Table (+ Jumu'ah) -->
+    <div class="portal-card mb-4">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <h2 class="h5 fw-bold mb-0 d-flex align-items-center gap-2">
+          <i class="bi bi-table text-emerald" aria-hidden="true"></i>
+          <span>{{ t('namaz.rakat_title') }}</span>
+        </h2>
+        <span class="badge rounded-pill px-3 py-1" style="background-color: var(--emerald-100); color: var(--emerald-700);">
+          {{ t('namaz.hanafi_note') }}
+        </span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-2 namaz-rakat-table">
+          <thead>
+            <tr>
+              <th>{{ t('namaz.col_prayer') }}</th>
+              <th>{{ t('namaz.col_before') }}</th>
+              <th>{{ t('namaz.col_farz') }}</th>
+              <th>{{ t('namaz.col_after') }}</th>
+              <th>{{ t('namaz.col_witr') }}</th>
+              <th class="text-end">{{ t('namaz.col_total') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rakat_table %}
+            <tr>
+              <td>
+                <div class="fw-bold">{{ row.name_en }}</div>
+                <div class="small text-muted-custom">
+                  <span class="arabic-text text-emerald" lang="ar">{{ row.name_ar }}</span>
+                  · {{ row.name_hi }} / <span class="gujarati-text">{{ row.name_gu }}</span>
+                </div>
+              </td>
+              <td>
+                {% if row.sunnat_muakkadah %}
+                  <span class="rakat-pill rakat-sunnat">{{ row.sunnat_muakkadah }} Sunnat (M)</span>
+                {% elif row.sunnat_ghair %}
+                  <span class="rakat-pill rakat-ghair">{{ row.sunnat_ghair }} Sunnat (GM)</span>
+                {% else %}
+                  <span class="text-muted-custom">—</span>
+                {% endif %}
+              </td>
+              <td>
+                <span class="rakat-pill rakat-farz">{{ row.farz }} Farz</span>
+              </td>
+              <td>
+                {% set after_parts = [] %}
+                {% if row.sunnat_after %}<span class="rakat-pill rakat-sunnat">{{ row.sunnat_after }} Sunnat</span> {% endif %}
+                {% if row.nafl_after %}<span class="rakat-pill rakat-nafl">{{ row.nafl_after }} Nafl</span> {% endif %}
+                {% if row.key == 'jumuah' %}<span class="rakat-pill rakat-sunnat">2 Sunnat</span> {% endif %}
+                {% if not row.sunnat_after and not row.nafl_after and row.key != 'jumuah' %}<span class="text-muted-custom">—</span>{% endif %}
+              </td>
+              <td>
+                {% if row.witr %}
+                  <span class="rakat-pill rakat-wajib">{{ row.witr }} Witr (Wajib)</span>
+                {% endif %}
+                {% if row.nafl_end %}
+                  <span class="rakat-pill rakat-nafl">{{ row.nafl_end }} Nafl</span>
+                {% endif %}
+                {% if not row.witr and not row.nafl_end %}<span class="text-muted-custom">—</span>{% endif %}
+              </td>
+              <td class="text-end">
+                <span class="rakat-total-badge">{{ row.total }}</span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <p class="small text-muted-custom mb-0">
+        <strong>M</strong> = Sunnat Mu'akkadah · <strong>GM</strong> = Sunnat Ghair Mu'akkadah ·
+        {{ t('namaz.rakat_legend') }}
+      </p>
+    </div>
+
+    <!-- Quick Jump Pills -->
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      {% for item in recitations %}
+      <a href="#dua-{{ item.id }}" class="zone-pill text-decoration-none py-1 px-2 small">
+        {{ item.step }}. {{ item.title_en.split('(')[0].strip() }}
+      </a>
+      {% endfor %}
+    </div>
+
+    <!-- 2. Essential Namaz Surahs, Tasbihat & Duas (Arabic + Transliteration + Hindi + Gujarati) -->
+    <div class="d-grid gap-3" id="namazDuasList">
+      {% for item in recitations %}
+      <article class="portal-card dua-card" id="dua-{{ item.id }}">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+          <div class="d-flex align-items-center gap-2">
+            <span class="para-number-badge" style="min-width: 38px; height: 38px; font-size: 0.9rem;">{{ item.step }}</span>
+            <div>
+              <h2 class="h5 fw-bold mb-0">
+                {{ item.title_en }}
+                <span class="arabic-text text-emerald ms-2" lang="ar">{{ item.title_ar }}</span>
+              </h2>
+              <div class="small text-muted-custom">
+                {{ item.title_hi }} · <span class="gujarati-text">{{ item.title_gu }}</span>
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-emerald copy-arabic-btn d-inline-flex align-items-center gap-1"
+            data-copy-text="{{ item.arabic }}"
+          >
+            <i class="bi bi-clipboard" aria-hidden="true"></i>
+            <span>Copy</span>
+          </button>
+        </div>
+
+        <p class="small text-emerald fw-semibold mb-2">
+          <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+          {% if current_lang == 'hi' %}{{ item.when_hi }}{% else %}{{ item.when_en }}{% endif %}
+        </p>
+
+        <div class="dua-arabic-box arabic-text mb-3" lang="ar">
+          {{ item.arabic }}
+        </div>
+
+        <p class="small fst-italic text-secondary-custom mb-3">
+          <strong>Transliteration:</strong> {{ item.transliteration }}
+        </p>
+
+        <div class="row g-2">
+          <div class="col-md-6 tarjuma-block tarjuma-hi" lang="hi" dir="ltr">
+            <div class="tarjuma-box h-100">
+              <span class="tarjuma-lang-tag">हिन्दी तर्जुमा (Hindi)</span>
+              <p class="mb-0 mt-1">{{ item.tarjuma_hi }}</p>
+            </div>
+          </div>
+          <div class="col-md-6 tarjuma-block tarjuma-gu" lang="gu" dir="ltr">
+            <div class="tarjuma-box tarjuma-box-gu h-100">
+              <span class="tarjuma-lang-tag">ગુજરાતી તરજુમો (Gujarati)</span>
+              <p class="mb-0 mt-1 gujarati-text">{{ item.tarjuma_gu }}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="small text-muted-custom mt-2 text-end">
+          <i class="bi bi-bookmark-check text-emerald me-1" aria-hidden="true"></i>{{ item.reference }}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  (function () {
+    // Toggle Hindi / Gujarati / Both tarjuma blocks
+    const modeBtns = Array.from(document.querySelectorAll(".tarjuma-toggle-btn"));
+    const hiBlocks = Array.from(document.querySelectorAll(".tarjuma-hi"));
+    const guBlocks = Array.from(document.querySelectorAll(".tarjuma-gu"));
+
+    function setMode(mode) {
+      modeBtns.forEach(function (btn) {
+        const active = btn.dataset.mode === mode;
+        btn.classList.toggle("btn-emerald", active);
+        btn.classList.toggle("btn-outline-emerald", !active);
+      });
+      hiBlocks.forEach(function (el) {
+        el.classList.toggle("d-none", mode === "gu");
+        el.classList.toggle("col-md-12", mode === "hi");
+        el.classList.toggle("col-md-6", mode === "both");
+      });
+      guBlocks.forEach(function (el) {
+        el.classList.toggle("d-none", mode === "hi");
+        el.classList.toggle("col-md-12", mode === "gu");
+        el.classList.toggle("col-md-6", mode === "both");
+      });
+    }
+
+    modeBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () { setMode(btn.dataset.mode); });
+    });
+
+    // Copy Arabic text helper
+    document.querySelectorAll(".copy-arabic-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const text = btn.dataset.copyText || "";
+        if (!navigator.clipboard) return;
+        navigator.clipboard.writeText(text).then(function () {
+          const span = btn.querySelector("span");
+          const prev = span ? span.textContent : "Copy";
+          if (span) span.textContent = "Copied!";
+          setTimeout(function () { if (span) span.textContent = prev; }, 1400);
+        });
+      });
+    });
+  })();
+</script>
+{% endblock %}

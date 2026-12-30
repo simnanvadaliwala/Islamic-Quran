@@ -20,11 +20,11 @@
       })();
     </script>
 
-    <!-- Fonts: Latin, Arabic (Quran & UI), Hindi (Devanagari) -->
+    <!-- Fonts: Latin, Arabic (Quran & UI), Hindi (Devanagari), Gujarati -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
       rel="stylesheet"
     />
 
@@ -96,6 +96,11 @@
               <li class="nav-item">
                 <a class="nav-link {% if request.blueprint == 'prayer' %}active{% endif %}" href="{{ url_for('prayer.index') }}">
                   {{ t('nav.prayer_times') }}
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link {% if request.blueprint == 'namaz' %}active{% endif %}" href="{{ url_for('namaz.index') }}">
+                  {{ t('nav.namaz') }}
                 </a>
               </li>
               <li class="nav-item">
@@ -223,6 +228,7 @@
             <ul class="list-unstyled mb-0">
               <li><a class="footer-link" href="{{ url_for('quran.index') }}">{{ t('sections.quran_card_title') }}</a></li>
               <li><a class="footer-link" href="{{ url_for('prayer.index') }}">{{ t('nav.prayer_times') }}</a></li>
+              <li><a class="footer-link" href="{{ url_for('namaz.index') }}">{{ t('nav.namaz') }}</a></li>
               <li><a class="footer-link" href="{{ url_for('main.home') }}#hadith-collections">{{ t('sections.hadith_card_title') }}</a></li>
               <li>
                 <a class="footer-link d-inline-flex align-items-center gap-1" href="{{ whatsapp_url }}" target="_blank" rel="noopener noreferrer">
